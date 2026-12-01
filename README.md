@@ -84,9 +84,14 @@ as an opt-in (`--eta-over-s`, `--zeta-over-s-max`; default 0 = ideal fluid,
 `hic/viscous_hydro.py`) with the Grad shear delta-f in Cooper-Frye. It is validated
 against the Bjorken MIS ODE, exact linearized shear/sound waves and the
 Israel-Stewart Gubser flow and the Song-Heinz Cu+Cu benchmark
-(`tests/test_viscous.py`, `tools/song_heinz_cucu.py`). In fluctuating Au+Au events
-eta/s = 0.08-0.16 changes the final v2 by less than 10% (see `docs/ROADMAP.md` for
-the breakdown), and bulk viscosity is unstable for (zeta/s)_max >~ 0.1.
+(`tests/test_viscous.py`, `tools/song_heinz_cucu.py`). `--initial-shear free-streaming`
+hands the full free-streaming T^munu to hydro as the initial shear and bulk stress.
+In a multiplicity-matched Au+Au ensemble (eta/s = 0.16, free-streaming stress)
+v2{2} drops by 15-28% and v3{2} by 27-43% relative to the ideal fluid on the same
+events, which removes more than half of the ideal-fluid v2 excess over STAR; mean pT
+rises by 4-6% (see `docs/ROADMAP.md` and
+`docs/results/flow_ensemble_auau200_visc016_fs.csv`). Bulk viscosity is unstable for
+(zeta/s)_max >~ 0.1.
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
