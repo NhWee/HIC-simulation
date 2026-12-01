@@ -62,6 +62,8 @@ class PreEquilibriumResult:
     final_energy_density: torch.Tensor
     final_velocity_x: torch.Tensor
     final_velocity_y: torch.Tensor
+    # (T^tt, T^tx, T^ty, T^xx, T^xy, T^yy) of the free-streamed partons at tau0 (tau^2 T^etaeta = 0).
+    final_tensor: torch.Tensor | None = None
 
 
 @dataclass
@@ -443,6 +445,8 @@ def evolve_pre_equilibrium(
             final_energy_density = matched_energy
             final_velocity_x = velocity_x
             final_velocity_y = velocity_y
+            final_tensor = torch.stack((scaled_energy, scaled_momentum_x, scaled_momentum_y,
+                                        scaled_stress_xx, scaled_stress_xy, scaled_stress_yy))
 
     print(
         f"Pre-equilibrium: tau={times[0]:.3f}->{times[-1]:.3f} fm/c, "
@@ -465,6 +469,7 @@ def evolve_pre_equilibrium(
         final_energy_density=final_energy_density,
         final_velocity_x=final_velocity_x,
         final_velocity_y=final_velocity_y,
+        final_tensor=final_tensor,
     )
 
 
@@ -685,6 +690,7 @@ def evolve_hydrodynamics(
             preequilibrium.final_velocity_x,
             preequilibrium.final_velocity_y,
             eos, params, temperature_of, args.tau0, dx, initial_shear=args.initial_shear,
+            stress_tensor=preequilibrium.final_tensor,
         )
         state = viscous_state.conserved
     else:
@@ -1531,8 +1537,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
     parser.add_argument(
-        "--initial-shear", choices=("ns", "zero"), default="ns",
-        help="Viscous stresses at tau0: Navier-Stokes values from the initial flow, or zero.",
+        "--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns",
+        help="Viscous stresses at tau0: Navier-Stokes values from the initial flow, zero, or the full "
+        "anisotropic stress of the free-streaming stage (its Landau-frame shear and bulk parts).",
     )
     parser.add_argument(
         "--candidate-pool",

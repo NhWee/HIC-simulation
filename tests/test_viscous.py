@@ -261,3 +261,29 @@ def test_reproduces_song_heinz_cucu_viscous_suppression():
     total = results["song-heinz"]["eps_p_total"] / results["ideal"]["eps_p_total"] - 1.0
     assert -0.27 < flow < -0.17, flow
     assert -0.55 < total < -0.38, total
+
+
+def test_free_streaming_stress_handoff_is_exact():
+    """Keeping the free-streaming T^{mu nu} at tau0: T^{tau mu} is reproduced, the Landau-frame shear is
+    traceless and orthogonal with p_L = 0 (tau^2 pi^etaeta = -e/3), and the bulk part is e/3 - P(e)."""
+    import hic.blender_event_pipeline as bep
+
+    args = bep.parse_args(["--cpu", "--grid-size", "64", "--extent", "12", "--impact-parameter", "6.0", "--seed", "11",
+                           "--eta-over-s", "0.1", "--initial-shear", "free-streaming"])
+    torch.set_grad_enabled(False)
+    xx, yy, dx = bep.make_grid(args.grid_size, args.extent, torch.device("cpu"))
+    eos = bep.build_table_eos(args.eos_table)
+    geometry = bep.build_event_geometry(args, xx, yy, np.random.default_rng(args.seed))
+    pre = bep.evolve_pre_equilibrium(args, geometry.source, eos)
+    energy = torch.clamp(pre.final_energy_density, min=args.energy_floor)
+    params = bep.viscous_parameters(args)
+    state = vh.initial_state(energy, pre.final_velocity_x, pre.final_velocity_y, eos, params,
+                             lambda e: bep.physical_temperature(eos, e), args.tau0, dx,
+                             initial_shear="free-streaming", stress_tensor=pre.final_tensor)
+    hot = energy > 0.05 * energy.max()
+    scale = pre.final_tensor[0][hot].max()
+    for k in range(3):
+        assert float((state.conserved[k] - pre.final_tensor[k]).abs()[hot].max() / scale) < 1.0e-5
+    _, _, _, pi_etaeta = vh.shear_time_components(state.shear, pre.final_velocity_x, pre.final_velocity_y)
+    assert torch.allclose(pi_etaeta[hot], -energy[hot] / 3.0, rtol=1.0e-4)
+    assert torch.allclose(state.bulk[hot], energy[hot] / 3.0 - eos.pressure(energy[hot]), rtol=1.0e-4, atol=1.0e-6)

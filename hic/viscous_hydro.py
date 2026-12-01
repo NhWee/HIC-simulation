@@ -323,6 +323,35 @@ def viscous_step(
     return state
 
 
+def stress_from_tensor(
+    tensor: torch.Tensor,
+    energy: torch.Tensor,
+    vx: torch.Tensor,
+    vy: torch.Tensor,
+    eos: EquationOfState,
+    tau2_t_etaeta: torch.Tensor | float = 0.0,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Shear pi^{xx, xy, yy} and bulk Pi of a given T^{mu nu} in its Landau frame (e, u).
+
+    ``tensor`` holds (T^tt, T^tx, T^ty, T^xx, T^xy, T^yy); tau^2 T^etaeta is 0 for transverse free streaming.
+    With T = e u u - (P + Pi) Delta + pi and metric (+,-,-,-): P + Pi = (e - T^mu_mu)/3 and
+    pi^ij = T^ij - (e + P + Pi) u^i u^j - (P + Pi) delta^ij. The remaining components follow from
+    u_mu pi^{mu nu} = 0 and tracelessness, which hold exactly when (e, u) is the Landau eigenvector of T.
+    """
+    t_tt, _, _, t_xx, t_xy, t_yy = tensor
+    trace = t_tt - t_xx - t_yy - tau2_t_etaeta
+    effective_pressure = (energy - trace) / 3.0
+    gamma = 1.0 / torch.sqrt(torch.clamp(1.0 - vx * vx - vy * vy, min=1.0e-12))
+    ux, uy = gamma * vx, gamma * vy
+    total = energy + effective_pressure
+    shear = torch.stack((
+        t_xx - total * ux * ux - effective_pressure,
+        t_xy - total * ux * uy,
+        t_yy - total * uy * uy - effective_pressure,
+    ))
+    return shear, effective_pressure - eos.pressure(energy)
+
+
 def initial_state(
     energy: torch.Tensor,
     vx: torch.Tensor,
@@ -333,8 +362,14 @@ def initial_state(
     tau0: float,
     dx: float,
     initial_shear: str = "ns",
+    stress_tensor: torch.Tensor | None = None,
 ) -> ViscousState:
-    """Ideal T^{tau mu} plus Navier-Stokes (or zero) stresses at tau0."""
+    """Ideal T^{tau mu} plus Navier-Stokes, zero, or given ("free-streaming") stresses at tau0.
+
+    For "free-streaming", ``stress_tensor`` = (T^tt, T^tx, T^ty, T^xx, T^xy, T^yy) of the pre-equilibrium stage
+    and (energy, vx, vy) its Landau-frame decomposition; the full shear tensor is kept, and the trace
+    mismatch e/3 - P(e) becomes the initial bulk pressure (which relaxes away at once when zeta = 0).
+    """
     gamma = 1.0 / torch.sqrt(torch.clamp(1.0 - vx * vx - vy * vy, min=1.0e-12))
     zero = torch.zeros_like(energy)
     shear = torch.zeros((3,) + energy.shape, dtype=energy.dtype, device=energy.device)
@@ -347,7 +382,11 @@ def initial_state(
         theta, sigma, _ = gradients_and_shear_rate(state.primitive, None, None, tau0, dx, params.bjorken)
         state.shear = 2.0 * params.eta_over_s * entropy * HBARC * sigma
         state.bulk = -zeta_over_s(params, temperature) * entropy * HBARC * theta
-    elif initial_shear not in ("ns", "zero"):
+    elif initial_shear == "free-streaming" and params.active:
+        if stress_tensor is None:
+            raise ValueError("initial_shear='free-streaming' needs the pre-equilibrium stress_tensor")
+        state.shear, state.bulk = stress_from_tensor(stress_tensor, energy, vx, vy, eos)
+    elif initial_shear not in ("ns", "zero", "free-streaming"):
         raise ValueError(f"unknown initial shear {initial_shear!r}")
     state.conserved, _, _, _, _ = total_tensor(energy, gamma * vx, gamma * vy, state.shear, state.bulk, eos)
     state.previous_u = torch.stack((gamma, gamma * vx, gamma * vy))

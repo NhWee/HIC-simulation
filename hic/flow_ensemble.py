@@ -150,6 +150,8 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
     ]
     if args.cpu:
         base.append("--cpu")
+    base += ["--eta-over-s", str(args.eta_over_s), "--zeta-over-s-max", str(args.zeta_over_s_max),
+             "--initial-shear", args.initial_shear]
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
     scan = glauber_scan(event_args, args.glauber_events, args.b_max, args.seed)
@@ -284,6 +286,9 @@ def main() -> None:
     parser.add_argument("--extent", type=float, default=15.0, help="Transverse half-width in fm.")
     parser.add_argument("--candidate-pool", type=int, default=80000, help="Cooper-Frye pool per event.")
     parser.add_argument("--cpu", action="store_true")
+    parser.add_argument("--eta-over-s", type=float, default=0.0, help="Shear viscosity (0: ideal fluid).")
+    parser.add_argument("--zeta-over-s-max", type=float, default=0.0, help="Peak bulk viscosity (0: none).")
+    parser.add_argument("--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns")
     parser.add_argument("--output", type=Path, default=Path("outputs/flow_ensemble.json"))
     args = parser.parse_args()
 
