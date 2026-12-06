@@ -287,3 +287,43 @@ def test_free_streaming_stress_handoff_is_exact():
     _, _, _, pi_etaeta = vh.shear_time_components(state.shear, pre.final_velocity_x, pre.final_velocity_y)
     assert torch.allclose(pi_etaeta[hot], -energy[hot] / 3.0, rtol=1.0e-4)
     assert torch.allclose(state.bulk[hot], energy[hot] / 3.0 - eos.pressure(energy[hot]), rtol=1.0e-4, atol=1.0e-6)
+
+
+def test_bulk_delta_f_keeps_landau_matching_and_carries_the_bulk_pressure():
+    """Monte Carlo over the Boltzmann hadron gas at T_sw: sum_i int E delta f = 0 and
+    sum_i int |p|^2/(3E) delta f = Pi, and the sampler applies it (Pi < 0 lowers <pT> and the energy per particle)."""
+    from types import SimpleNamespace
+
+    import hic.blender_event_pipeline as bep
+    from hic.hadrons import hadron_table, number_densities
+
+    temperature, bulk = 0.145, -0.004  # GeV, GeV/fm^3 (|Pi| / P ~ 0.13: no clipping)
+    states, _ = hadron_table()
+    species = np.asarray([i for i, h in enumerate(states) if h.name != "gamma"])
+    density = number_densities(temperature)[species]
+    rng = np.random.default_rng(5)
+    count = 2_000_000
+    chosen = species[rng.choice(species.size, size=count, p=density / density.sum())]
+    mass = np.asarray([h.mass for h in states])[chosen]
+    momentum = bep.sample_thermal_magnitudes(mass, temperature, rng)
+    energy = np.sqrt(momentum**2 + mass**2)
+    delta = bep.bulk_delta_f(temperature, np.full(count, bulk), energy, mass)
+    assert np.mean(delta < -1.0) < 1.0e-3  # clipping in the sampler affects only the far tail
+    n_total = density.sum()
+    d_energy = n_total * np.mean(delta * energy)
+    d_pressure = n_total * np.mean(delta * momentum**2 / (3.0 * energy))
+    e_error = n_total * np.std(delta * energy) / np.sqrt(count)
+    p_error = n_total * np.std(delta * momentum**2 / (3.0 * energy)) / np.sqrt(count)
+    assert abs(d_energy) < 4.0 * e_error
+    assert abs(d_pressure - bulk) < 4.0 * p_error + 0.01 * abs(bulk)
+
+    one = np.ones(1)
+    surface = bep.SurfaceResult(tau=one, x=0 * one, y=0 * one, velocity_x=0 * one, velocity_y=0 * one,
+                                d_sigma_tau=one, d_sigma_x=0 * one, d_sigma_y=0 * one, heating=np.zeros(1, bool))
+    args = SimpleNamespace(freezeout_temperature=temperature, candidate_pool=300000, particles=1, eta_window=0.5,
+                           no_decays=True)
+    ideal = bep.sample_cooper_frye_particles(args, surface, np.random.default_rng(1))
+    surface.bulk = np.full(1, bulk)
+    viscous = bep.sample_cooper_frye_particles(args, surface, np.random.default_rng(1))
+    assert viscous.mean_pt_identified[0] < ideal.mean_pt_identified[0] - 0.005
+    assert viscous.mean_pt < ideal.mean_pt

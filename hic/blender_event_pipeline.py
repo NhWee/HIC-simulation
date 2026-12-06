@@ -3,6 +3,7 @@ import json
 import math
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +19,7 @@ if __package__ in (None, ""):
 
 from hic.eos import EquationOfState, read_eos_table
 from hic import viscous_hydro
-from hic.hadrons import CLASS_NAMES, decay_all, hadron_table, hrg_thermodynamics, number_densities
+from hic.hadrons import HBARC, CLASS_NAMES, decay_all, hadron_table, hrg_thermodynamics, number_densities
 from hic.glauber_ensemble import eccentricity_n
 from hic.ideal_hydro_2d import (
     apply_bjorken_cooling,
@@ -667,6 +668,7 @@ def isotherm_cubes(
 def viscous_parameters(args: argparse.Namespace) -> viscous_hydro.ViscousParameters:
     return viscous_hydro.ViscousParameters(
         eta_over_s=getattr(args, "eta_over_s", 0.0),
+        eta_over_s_slope=getattr(args, "eta_over_s_slope", 0.0),
         zeta_over_s_max=getattr(args, "zeta_over_s_max", 0.0),
         zeta_peak_temperature=getattr(args, "zeta_peak_temperature", 0.165),
         zeta_width=getattr(args, "zeta_width", 0.03),
@@ -1015,7 +1017,19 @@ def shear_delta_f_factor(
     lab_energy: np.ndarray,
     lab_momentum: np.ndarray,
 ) -> np.ndarray:
-    """1 + delta f_shear / f_0 = 1 + p^mu p^nu pi_mu_nu / (2 T^2 (e + p)) (Grad 14-moment, Boltzmann), clipped >= 0.
+    """1 + delta f_shear / f_0, clipped >= 0 (see shear_delta_f)."""
+    return np.clip(1.0 + shear_delta_f(args, surface, cell, eta_s, lab_energy, lab_momentum), 0.0, None)
+
+
+def shear_delta_f(
+    args: argparse.Namespace,
+    surface: SurfaceResult,
+    cell: np.ndarray,
+    eta_s: np.ndarray,
+    lab_energy: np.ndarray,
+    lab_momentum: np.ndarray,
+) -> np.ndarray:
+    """delta f_shear / f_0 = p^mu p^nu pi_mu_nu / (2 T^2 (e + p)) (Grad 14-moment, Boltzmann).
 
     Evaluated in the frame boosted by eta_s along z (where the element's fluid has no longitudinal
     velocity): p'^0 = cosh(eta_s) E - sinh(eta_s) p_z, p'^z = cosh(eta_s) p_z - sinh(eta_s) E. pi^{tau mu}
@@ -1040,33 +1054,62 @@ def shear_delta_f_factor(
         ptt * p0 * p0 - 2.0 * p0 * (ptx * px + pty * py)
         + pxx * px * px + 2.0 * pxy * px * py + pyy * py * py + pzz * pz * pz
     )
-    return np.clip(1.0 + contraction / (2.0 * temperature**2 * enthalpy), 0.0, None)
+    return contraction / (2.0 * temperature**2 * enthalpy)
 
 
-def sample_cooper_frye_particles(
+@lru_cache(maxsize=8)
+def bulk_delta_f_coefficients(temperature: float) -> tuple[float, float, float]:
+    """(A, B, c_s^2) of delta f_bulk / f_0 = Pi [A + B Q(E*)], Q = ((1/3 - c_s^2) E* - m^2/(3 E*)) / T.
+
+    Q(E*) is the Chapman-Enskog (relaxation-time) bulk shape. The two constants enforce, summed over the
+    Boltzmann hadron resonance gas, Landau matching (no change of the energy density) and that the
+    correction carries exactly the bulk pressure: sum_i int d^3p |p|^2/(3E) delta f_i = Pi.
+    """
+    from hic.lattice_eos import thermodynamics
+
+    cs2 = float(thermodynamics(temperature)["sound_speed2"])
+    states, _ = hadron_table()
+    matrix = np.zeros((2, 2))
+    momentum = np.linspace(1.0e-6, 30.0 * temperature + 3.0, 6000)
+    for h in states:
+        if h.name == "gamma":
+            continue
+        energy = np.sqrt(momentum**2 + h.mass**2)
+        measure = h.degeneracy / (2.0 * math.pi**2 * HBARC**3) * momentum**2 * np.exp(-energy / temperature)
+        shape = ((1.0 / 3.0 - cs2) * energy - h.mass**2 / (3.0 * energy)) / temperature
+        pressure_weight = momentum**2 / (3.0 * energy)
+        matrix[0, 0] += np.trapezoid(measure * energy, momentum)
+        matrix[0, 1] += np.trapezoid(measure * energy * shape, momentum)
+        matrix[1, 0] += np.trapezoid(measure * pressure_weight, momentum)
+        matrix[1, 1] += np.trapezoid(measure * pressure_weight * shape, momentum)
+    a, b = np.linalg.solve(matrix, np.asarray([0.0, 1.0]))
+    return float(a), float(b), cs2
+
+
+def bulk_delta_f(temperature: float, bulk: np.ndarray, rest_energy: np.ndarray, mass: np.ndarray) -> np.ndarray:
+    """delta f_bulk / f_0 for hadrons of rest-frame energy E* = u.p (see bulk_delta_f_coefficients)."""
+    a, b, cs2 = bulk_delta_f_coefficients(float(temperature))
+    shape = ((1.0 / 3.0 - cs2) * rest_energy - mass**2 / (3.0 * rest_energy)) / temperature
+    return bulk * (a + b * shape)
+
+
+def cooper_frye_pool(
     args: argparse.Namespace,
     surface: SurfaceResult,
     rng: np.random.Generator,
     species: np.ndarray | None = None,
-    decays: bool | None = None,
-) -> ParticleResult:
-    """Positive-contribution Cooper-Frye sampling of the hadron resonance gas, then resonance decays.
+) -> dict[str, np.ndarray | float]:
+    """Importance-weighted Cooper-Frye candidates (primaries at the freeze-out surface, before decays).
 
-    ``species`` selects hadron-table states to emit (default: every hadron); ``decays`` defaults to
-    ``not args.no_decays``. A large candidate pool is importance-weighted by max(p.dsigma, 0) and
-    decayed; observables are pool averages over the final hadrons, while the displayed sample is a
-    weighted draw of primaries together with their decay products.
+    Candidates are drawn with probability (envelope_c / sum envelope)(n_i / n_total) f_i(p*) and carry
+    importance = max(p.dsigma, 0)/(E* envelope_c) (1 + delta f); pool_scale * sum(importance) over any
+    subset estimates its Cooper-Frye dN/deta_s (= dN/dy by boost invariance). Momenta are (E, pz, px, py).
     """
     states, _ = hadron_table()
     if species is None:
         species = np.asarray([i for i, h in enumerate(states) if h.name != "gamma"])
     species = np.asarray(species, dtype=np.int64)
-    if decays is None:
-        decays = not getattr(args, "no_decays", False)
     state_mass = np.asarray([h.mass for h in states])
-    state_charge = np.asarray([h.charge for h in states])
-    state_class = np.asarray([h.display_class for h in states])
-    is_photon = np.asarray([h.name == "gamma" for h in states])
 
     envelope = np.abs(surface.d_sigma_tau) + np.abs(surface.d_sigma_x) + np.abs(surface.d_sigma_y)
     envelope = np.maximum(envelope.astype(np.float64), 1.0e-14)
@@ -1110,19 +1153,56 @@ def sample_cooper_frye_particles(
         + lab_momentum[:, 2] * surface.d_sigma_y[cell]
     )
     importance = np.maximum(p_dot_sigma, 0.0) / (rest_energy * envelope[cell])
-    if surface.shear_xx is not None:
-        importance = importance * shear_delta_f_factor(args, surface, cell, eta_s, lab_energy, lab_momentum)
+    if surface.shear_xx is not None or surface.bulk is not None:
+        delta_f = np.zeros(candidate_count)
+        if surface.shear_xx is not None:
+            delta_f += shear_delta_f(args, surface, cell, eta_s, lab_energy, lab_momentum)
+        if surface.bulk is not None and np.any(surface.bulk != 0.0):
+            delta_f += bulk_delta_f(args.freezeout_temperature, surface.bulk[cell], rest_energy, masses)
+        importance = importance * np.clip(1.0 + delta_f, 0.0, None)
     if float(importance.sum()) <= 0.0:
         raise RuntimeError("The Cooper-Frye surface produced no positive contributions.")
+
+    pool_scale = densities.sum() * float(envelope.sum()) / candidate_count
+    return {
+        "cell": cell, "state": candidate_state, "eta_s": eta_s, "importance": importance, "pool_scale": pool_scale,
+        "four_momentum": np.column_stack((lab_energy, lab_momentum)), "rest_energy": rest_energy,
+    }
+
+
+def sample_cooper_frye_particles(
+    args: argparse.Namespace,
+    surface: SurfaceResult,
+    rng: np.random.Generator,
+    species: np.ndarray | None = None,
+    decays: bool | None = None,
+) -> ParticleResult:
+    """Positive-contribution Cooper-Frye sampling of the hadron resonance gas, then resonance decays.
+
+    ``species`` selects hadron-table states to emit (default: every hadron); ``decays`` defaults to
+    ``not args.no_decays``. A large candidate pool is importance-weighted by max(p.dsigma, 0) and
+    decayed; observables are pool averages over the final hadrons, while the displayed sample is a
+    weighted draw of primaries together with their decay products.
+    """
+    states, _ = hadron_table()
+    if decays is None:
+        decays = not getattr(args, "no_decays", False)
+    state_mass = np.asarray([h.mass for h in states])
+    state_charge = np.asarray([h.charge for h in states])
+    state_class = np.asarray([h.display_class for h in states])
+    is_photon = np.asarray([h.name == "gamma" for h in states])
+    pool = cooper_frye_pool(args, surface, rng, species)
+    cell, candidate_state, eta_s, importance = pool["cell"], pool["state"], pool["eta_s"], pool["importance"]
+    pool_scale = float(pool["pool_scale"])
+    candidate_count = candidate_state.size
 
     # Candidates are drawn with probability (envelope_c / sum envelope)(n_i / n_total) f_i(p*), so
     # pool_scale * sum(importance) estimates the Cooper-Frye integral dN/deta_s (= dN/dy by boost
     # invariance) of whatever subset of the pool is summed.
-    pool_scale = densities.sum() * float(envelope.sum()) / candidate_count
     dn_dy_primaries = pool_scale * float(importance.sum())
     expected_in_window = dn_dy_primaries * 2.0 * args.eta_window
 
-    four_momentum = np.column_stack((lab_energy, lab_momentum))  # (E, pz, px, py)
+    four_momentum = pool["four_momentum"]  # (E, pz, px, py)
     if decays:
         final_state, final_momentum, origin = decay_all(candidate_state, four_momentum, rng)
     else:
@@ -1313,11 +1393,12 @@ def physics_audit(
             and surface.tau.size >= 100
             and (args.particles <= 0 or particles.primaries == args.particles)
             # Ideal fluid: entropy is conserved, so the isotherm must carry it all (to 5%). Viscous fluid:
-            # entropy is produced, so the flux may exceed the initial entropy (bounded loosely).
+            # entropy is produced, so the flux may exceed the initial entropy (bounded loosely: eta/s = 0.16
+            # with the free-streaming stress gives ~1.3, adding (zeta/s)_max = 0.1 ~1.5).
             and (
                 abs(entropy_ratio - 1.0) < 0.05
                 if not viscous_parameters(args).active
-                else 0.97 < entropy_ratio < 1.5
+                else 0.97 < entropy_ratio < 2.0
             )
             and float(np.min(particles.cooper_frye_weight)) >= 0.0
             # Converging transverse flow (e.g. a cold hole between hot spots filling in) can compress and
@@ -1367,6 +1448,7 @@ def physics_audit(
         "entropy_flux_ratio": entropy_ratio,
         "eta_over_s": viscous_parameters(args).eta_over_s,
         "zeta_over_s_max": viscous_parameters(args).zeta_over_s_max,
+        "eta_over_s_slope": viscous_parameters(args).eta_over_s_slope,
         "dn_dy_pion": float(particles.dn_dy[0]),
         "dn_dy_kaon": float(particles.dn_dy[1]),
         "dn_dy_baryon": float(particles.dn_dy[2]),
@@ -1530,6 +1612,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--no-decays", action="store_true", help="Keep resonances undecayed (diagnostics).")
     parser.add_argument("--eta-over-s", type=float, default=0.0, help="Shear viscosity to entropy ratio (0: ideal fluid).")
+    parser.add_argument("--eta-over-s-slope", type=float, default=0.0,
+                        help="d(eta/s)/dT above T = 154 MeV in 1/GeV (eta/s(T) = eta-over-s + slope (T - 0.154)).")
     parser.add_argument(
         "--zeta-over-s-max", type=float, default=0.0,
         help="Peak of the bulk viscosity to entropy ratio, a Lorentzian in T (0: no bulk viscosity).",

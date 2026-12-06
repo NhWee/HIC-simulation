@@ -44,10 +44,13 @@ class ViscousParameters:
     # delta_pipi / tau_pi in the -delta_pipi pi theta term (4/3: DNMR / conformal "full" IS;
     # 0: the simplified IS form of Song & Heinz, PRC 77, 064901 (2008), Eq. 5).
     shear_theta_coefficient: float = 4.0 / 3.0
+    # Temperature dependence above a kink: eta/s(T) = eta_over_s + eta_over_s_slope (T - T_kink) for T > T_kink.
+    eta_over_s_slope: float = 0.0  # 1/GeV
+    eta_kink_temperature: float = 0.154  # GeV
 
     @property
     def active(self) -> bool:
-        return self.eta_over_s > 0.0 or self.zeta_over_s_max > 0.0
+        return self.eta_over_s > 0.0 or self.eta_over_s_slope > 0.0 or self.zeta_over_s_max > 0.0
 
 
 @dataclass
@@ -213,6 +216,11 @@ def _milne_source(state: ViscousState, tau: float, dt: float, eos: EquationOfSta
 # Relaxation of the viscous stresses
 # ---------------------------------------------------------------------------------------------
 
+def eta_over_s(params: ViscousParameters, temperature: torch.Tensor) -> torch.Tensor:
+    above = torch.clamp(temperature - params.eta_kink_temperature, min=0.0)
+    return params.eta_over_s + params.eta_over_s_slope * above
+
+
 def zeta_over_s(params: ViscousParameters, temperature: torch.Tensor) -> torch.Tensor:
     if params.zeta_over_s_max <= 0.0:
         return torch.zeros_like(temperature)
@@ -265,14 +273,14 @@ def _relax(state: ViscousState, params: ViscousParameters, eos: EquationOfState,
     pressure = eos.pressure(energy)
     enthalpy = torch.clamp(energy + pressure, min=energy_floor)
     entropy = enthalpy / temperature
-    eta = params.eta_over_s * entropy * HBARC
+    eta = eta_over_s(params, temperature) * entropy * HBARC
     zeta = zeta_over_s(params, temperature) * entropy * HBARC
     dtau = (tau - state.previous_tau) if state.previous_tau is not None else None
     theta, sigma, acceleration = gradients_and_shear_rate(prim, state.previous_u, dtau, tau, dx, params.bjorken)
     ut = prim["ut"]
     # Local proper-time step of the fluid element: d tau_fluid = dt / u^tau.
     step = dt / ut
-    if params.eta_over_s > 0.0:
+    if params.eta_over_s > 0.0 or params.eta_over_s_slope > 0.0:
         tau_pi = params.shear_relaxation * eta / enthalpy
         target = 2.0 * eta * sigma
         decay = torch.exp(-step / torch.clamp(tau_pi, min=1.0e-12))
@@ -380,7 +388,7 @@ def initial_state(
         temperature = torch.clamp(temperature_of(energy), min=1.0e-6)
         entropy = (energy + eos.pressure(energy)) / temperature
         theta, sigma, _ = gradients_and_shear_rate(state.primitive, None, None, tau0, dx, params.bjorken)
-        state.shear = 2.0 * params.eta_over_s * entropy * HBARC * sigma
+        state.shear = 2.0 * eta_over_s(params, temperature) * entropy * HBARC * sigma
         state.bulk = -zeta_over_s(params, temperature) * entropy * HBARC * theta
     elif initial_shear == "free-streaming" and params.active:
         if stress_tensor is None:

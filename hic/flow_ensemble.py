@@ -151,7 +151,8 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
     if args.cpu:
         base.append("--cpu")
     base += ["--eta-over-s", str(args.eta_over_s), "--zeta-over-s-max", str(args.zeta_over_s_max),
-             "--initial-shear", args.initial_shear]
+             "--initial-shear", args.initial_shear, "--zeta-peak-temperature", str(args.zeta_peak_temperature),
+             "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope)]
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
     scan = glauber_scan(event_args, args.glauber_events, args.b_max, args.seed)
@@ -174,6 +175,8 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
                 raise RuntimeError("hydro event does not reproduce the Glauber scan geometry")
             entry = {**record, **{k: v for k, v in audit.items() if isinstance(v, (int, float, bool))}}
             entry["flow"] = {k: np.asarray(v).tolist() for k, v in outcome.particles.flow.items()}
+            if args.afterburner:
+                entry.update(afterburner_observables(args, event, outcome, record["seed"]))
             events.append(entry)
             print(
                 f"  {low:g}-{high:g}%: seed {record['seed']} b={record['impact_parameter']:.2f} Npart={record['n_part']} "
@@ -185,12 +188,50 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
     return result
 
 
+def afterburner_observables(args: argparse.Namespace, event: argparse.Namespace, outcome, seed: int) -> dict[str, float]:
+    """Hadronic cascade on the event's surface, with the cross sections on and off (same primaries)."""
+    from hic import hadronic_cascade
+
+    planes = pipeline.participant_eccentricities(outcome.hydro.energy_density[0], outcome.axis)
+    psi = {n: planes[n][1] for n in pipeline.FLOW_HARMONICS}
+    entry: dict[str, float] = {}
+    for label, scale in (("cascade", args.cross_section_scale), ("no_cascade", 0.0)):
+        settings = hadronic_cascade.CascadeSettings(n_test=args.test_particles, cross_section_scale=scale,
+                                                    annihilation=not args.no_annihilation)
+        rng = np.random.default_rng(seed + 7919)  # identical primaries for both runs
+        primaries = hadronic_cascade.sample_primaries(event, outcome.surface, rng, settings)
+        result = hadronic_cascade.run_cascade(*primaries, rng, settings)
+        for key, value in hadronic_cascade.observables(result, psi).items():
+            entry[f"{label}_{key}"] = value
+    return entry
+
+
+def summarize_afterburner(events: list[dict]) -> dict[str, float]:
+    summary: dict[str, float] = {}
+    for label in ("cascade", "no_cascade"):
+        for n in pipeline.FLOW_HARMONICS:
+            values = np.asarray([e[f"{label}_v{n}_participant_plane"] for e in events])
+            summary[f"{label}_v{n}_rms"] = float(np.sqrt(np.mean(values**2)))
+        for key in ("dnch_deta", "mean_pt_pion", "mean_pt_kaon", "mean_pt_proton", "dn_dy_pion", "dn_dy_kaon",
+                    "dn_dy_proton", "collisions_per_hadron", "annihilations"):
+            summary[f"{label}_{key}"] = float(np.mean([e[f"{label}_{key}"] for e in events]))
+    for n in pipeline.FLOW_HARMONICS:
+        on = np.asarray([e[f"cascade_v{n}_participant_plane"] for e in events])
+        off = np.asarray([e[f"no_cascade_v{n}_participant_plane"] for e in events])
+        summary[f"cascade_v{n}_ratio"] = float(np.sum(on) / np.sum(off)) if abs(np.sum(off)) > 0 else float("nan")
+    for key in ("dnch_deta", "mean_pt_pion", "mean_pt_kaon", "mean_pt_proton", "dn_dy_proton"):
+        summary[f"cascade_{key}_ratio"] = summary[f"cascade_{key}"] / max(summary[f"no_cascade_{key}"], 1.0e-300)
+    return summary
+
+
 def summarize_events(events: list[dict], low: float, high: float) -> dict[str, object]:
     """Class summary from the events that passed the physics audit; failures are listed, not averaged."""
     passed = [e for e in events if e["passed"]]
     if not passed:
         raise RuntimeError(f"no event in {low:g}-{high:g}% passed the physics audit")
     summary = summarize_class(passed)
+    if "cascade_dnch_deta" in passed[0]:
+        summary.update(summarize_afterburner(passed))
     summary.update({
         "centrality_low": low,
         "centrality_high": high,
@@ -262,6 +303,8 @@ def write_summary_csv(result: dict[str, object], path: Path) -> None:
             "eps2_2", "v2_2", "v2_2_error", "eps3_2", "v3_2", "v3_2_error", "v2_pp", "v3_pp",
             "eps2_2_population_source", "eps2_2_sample_source", "v2_2_geometry_corrected", "v2_2_geometry_corrected_error",
             "eps3_2_population_source", "eps3_2_sample_source", "v3_2_geometry_corrected", "v3_2_geometry_corrected_error"]
+    first = result["classes"][0]["summary"]
+    keys += sorted(k for k, v in first.items() if k.startswith(("cascade_", "no_cascade_")) and isinstance(v, float))
     with path.open("w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(keys)
@@ -288,7 +331,15 @@ def main() -> None:
     parser.add_argument("--cpu", action="store_true")
     parser.add_argument("--eta-over-s", type=float, default=0.0, help="Shear viscosity (0: ideal fluid).")
     parser.add_argument("--zeta-over-s-max", type=float, default=0.0, help="Peak bulk viscosity (0: none).")
+    parser.add_argument("--eta-over-s-slope", type=float, default=0.0, help="d(eta/s)/dT above 154 MeV (1/GeV).")
     parser.add_argument("--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns")
+    parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
+    parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
+    parser.add_argument("--afterburner", action="store_true",
+                        help="Also run the hadronic cascade (hic.hadronic_cascade) on each surface, with and without collisions.")
+    parser.add_argument("--test-particles", type=int, default=8, help="Cascade test particles per hadron.")
+    parser.add_argument("--cross-section-scale", type=float, default=1.0, help="Scale of the cascade cross sections.")
+    parser.add_argument("--no-annihilation", action="store_true", help="Cascade without baryon-antibaryon annihilation.")
     parser.add_argument("--output", type=Path, default=Path("outputs/flow_ensemble.json"))
     args = parser.parse_args()
 
