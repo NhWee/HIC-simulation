@@ -166,15 +166,32 @@ def test_geometry_correction_uses_the_run_nucleon_width():
     members = [r for r in scan if 20.0 <= r["centrality_percent"] < 40.0][:4]
     eps3 = {}
     for width in (0.3, 0.9):
+        # Events whose v_n is exactly k_n eps_n: the corrected v_n{2} is k_n eps_n{2}(class) whatever the sample,
+        # so only the population sampling error remains.
+        eps = flow_ensemble.source_eccentricities(
+            pipeline.parse_args(["--cpu", "--grid-size", "40", "--extent", "14", "--nucleon-width", str(width)]), members)
+        k = {2: 0.2, 3: 0.1}
+        flows = [{f"v{n}_ref_{part}": ((k[n] * row[i]) ** 2 * 1000.0 if part == "num" else 1000.0)
+                  for i, n in enumerate((2, 3)) for part in ("num", "den")} for row in eps]
+        raw = {n: k[n] * float(np.sqrt(np.mean(eps[:, i] ** 2))) for i, n in enumerate((2, 3))}
         result = {
             "settings": {"grid_size": 40, "extent": 14.0, "glauber_events": 200, "b_max": 20.0, "seed": 3,
                          "nucleon_width": width},
-            "classes": [{"summary": {"centrality_low": 20.0, "centrality_high": 40.0, "v2_2": 0.05, "v2_2_error": 0.01,
-                                     "v3_2": 0.02, "v3_2_error": 0.01},
-                         "events": [{"seed": r["seed"], "passed": True} for r in members]}],
+            "classes": [{"summary": {"centrality_low": 20.0, "centrality_high": 40.0, "v2_2": raw[2], "v2_2_error": 0.01,
+                                     "v3_2": raw[3], "v3_2_error": 0.01},
+                         "events": [{"seed": r["seed"], "passed": True, "flow": f} for r, f in zip(members, flows)]}],
         }
         summary = flow_ensemble.add_geometry_correction(result, 30)["classes"][0]["summary"]
         eps3[width] = summary["eps3_2_population_source"]
+        population = flow_ensemble.source_eccentricities(
+            pipeline.parse_args(["--cpu", "--grid-size", "40", "--extent", "14", "--nucleon-width", str(width)]),
+            [r for r in scan if 20.0 <= r["centrality_percent"] < 40.0][:30])
+        for i, n in enumerate((2, 3)):
+            corrected = summary[f"v{n}_2_geometry_corrected"]
+            assert corrected == pytest.approx(k[n] * summary[f"eps{n}_2_population_source"])
+            squares = population[:, i] ** 2
+            expected = 0.5 * squares.std(ddof=1) / squares.mean() / np.sqrt(30) * corrected
+            assert summary[f"v{n}_2_geometry_corrected_error"] == pytest.approx(expected, rel=1e-6)
     assert eps3[0.9] < 0.9 * eps3[0.3]
 
 

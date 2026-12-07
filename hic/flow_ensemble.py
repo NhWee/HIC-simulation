@@ -313,7 +313,9 @@ def add_geometry_correction(result: dict[str, object], population_events: int) -
     of percent. Because v_n{2}/eps_n{2} is nearly constant within a class, the source eccentricity of
     the whole class (cheap Glauber events) serves as a control variate:
         v_n{2}_corrected = v_n{2} x eps_n{2}(class) / eps_n{2}(sample),
-    with both eccentricities computed the same way, from the deposited source.
+    with both eccentricities computed the same way, from the deposited source. Its uncertainty is a
+    jackknife that leaves each event out of v_n{2} and eps_n{2}(sample) together (their correlation is
+    what reduces the variance), combined with the sampling error of eps_n{2}(class).
     """
     settings = result["settings"]
     # Runs that predate --nucleon-width used the pipeline default (0.45 fm).
@@ -324,17 +326,25 @@ def add_geometry_correction(result: dict[str, object], population_events: int) -
         summary = entry["summary"]
         low, high = summary["centrality_low"], summary["centrality_high"]
         population = [r for r in scan if low <= r["centrality_percent"] < high][:population_events]
-        sample_seeds = {e["seed"] for e in entry["events"] if e["passed"]}
+        passed = [e for e in entry["events"] if e["passed"]]
+        sample_seeds = {e["seed"] for e in passed}
         sample = [r for r in scan if r["seed"] in sample_seeds]
         eps_population = source_eccentricities(event_args, population)
         eps_sample = source_eccentricities(event_args, sample)
+        eps_by_seed = {r["seed"]: row for r, row in zip(sample, eps_sample)}
+        eps_events = np.asarray([eps_by_seed[e["seed"]] for e in passed])
         for index, n in enumerate(pipeline.FLOW_HARMONICS):
             pop = float(np.sqrt(np.mean(eps_population[:, index] ** 2)))
             smp = float(np.sqrt(np.mean(eps_sample[:, index] ** 2)))
             summary[f"eps{n}_2_population_source"] = pop
             summary[f"eps{n}_2_sample_source"] = smp
             summary[f"v{n}_2_geometry_corrected"] = summary[f"v{n}_2"] * pop / smp
-            summary[f"v{n}_2_geometry_corrected_error"] = summary[f"v{n}_2_error"] * pop / smp
+            num = np.column_stack(([e["flow"][f"v{n}_ref_num"] for e in passed], eps_events[:, index] ** 2))
+            den = np.column_stack(([e["flow"][f"v{n}_ref_den"] for e in passed], np.ones(len(passed))))
+            corrected, jackknife_error = jackknife(num, den, lambda x: signed_sqrt(x[0]) * pop / math.sqrt(x[1]))
+            squares = eps_population[:, index] ** 2  # rms of N samples: relative error 0.5 sd(x^2) / mean(x^2) / sqrt(N)
+            population_error = 0.5 * squares.std(ddof=1) / squares.mean() / math.sqrt(squares.size) * abs(float(corrected))
+            summary[f"v{n}_2_geometry_corrected_error"] = float(math.hypot(jackknife_error, population_error))
         summary["population_events"] = len(population)
     return result
 
