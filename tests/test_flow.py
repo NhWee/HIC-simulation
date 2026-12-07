@@ -156,3 +156,23 @@ def test_measurements_file_and_report_overlay():
     names = [series["name"] for panel in panels for series in panel["series"]]
     assert any(name.startswith("STAR") for name in names)
     assert "PHENIX" in names
+
+
+def test_geometry_correction_uses_the_run_nucleon_width():
+    """The control-variate eccentricities must come from the same initial condition as the hydro events:
+    wider nucleons smooth the source, so eps_3 of the class population must drop."""
+    event_args = pipeline.parse_args(["--cpu", "--grid-size", "40", "--extent", "14"])
+    scan = flow_ensemble.glauber_scan(event_args, 200, 20.0, seed=3)
+    members = [r for r in scan if 20.0 <= r["centrality_percent"] < 40.0][:4]
+    eps3 = {}
+    for width in (0.3, 0.9):
+        result = {
+            "settings": {"grid_size": 40, "extent": 14.0, "glauber_events": 200, "b_max": 20.0, "seed": 3,
+                         "nucleon_width": width},
+            "classes": [{"summary": {"centrality_low": 20.0, "centrality_high": 40.0, "v2_2": 0.05, "v2_2_error": 0.01,
+                                     "v3_2": 0.02, "v3_2_error": 0.01},
+                         "events": [{"seed": r["seed"], "passed": True} for r in members]}],
+        }
+        summary = flow_ensemble.add_geometry_correction(result, 30)["classes"][0]["summary"]
+        eps3[width] = summary["eps3_2_population_source"]
+    assert eps3[0.9] < 0.9 * eps3[0.3]

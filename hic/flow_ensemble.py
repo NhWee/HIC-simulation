@@ -152,7 +152,8 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
         base.append("--cpu")
     base += ["--eta-over-s", str(args.eta_over_s), "--zeta-over-s-max", str(args.zeta_over_s_max),
              "--initial-shear", args.initial_shear, "--zeta-peak-temperature", str(args.zeta_peak_temperature),
-             "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope)]
+             "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope),
+             "--nucleon-width", str(args.nucleon_width), "--tau0", str(args.tau0)]
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
     scan = glauber_scan(event_args, args.glauber_events, args.b_max, args.seed)
@@ -276,7 +277,9 @@ def add_geometry_correction(result: dict[str, object], population_events: int) -
     with both eccentricities computed the same way, from the deposited source.
     """
     settings = result["settings"]
-    event_args = pipeline.parse_args(["--grid-size", str(settings["grid_size"]), "--extent", str(settings["extent"]), "--cpu"])
+    # Runs that predate --nucleon-width used the pipeline default (0.45 fm).
+    event_args = pipeline.parse_args(["--grid-size", str(settings["grid_size"]), "--extent", str(settings["extent"]), "--cpu",
+                                      "--nucleon-width", str(settings.get("nucleon_width", 0.45))])
     scan = glauber_scan(event_args, settings["glauber_events"], settings["b_max"], settings["seed"])
     for entry in result["classes"]:
         summary = entry["summary"]
@@ -333,6 +336,8 @@ def main() -> None:
     parser.add_argument("--zeta-over-s-max", type=float, default=0.0, help="Peak bulk viscosity (0: none).")
     parser.add_argument("--eta-over-s-slope", type=float, default=0.0, help="d(eta/s)/dT above 154 MeV (1/GeV).")
     parser.add_argument("--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns")
+    parser.add_argument("--nucleon-width", type=float, default=0.45, help="Gaussian width of the deposited nucleons (fm).")
+    parser.add_argument("--tau0", type=float, default=0.6, help="End of free streaming / start of hydro (fm/c).")
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
     parser.add_argument("--afterburner", action="store_true",
