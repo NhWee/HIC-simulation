@@ -4,6 +4,7 @@ Tables (HEPData record, table):
   * PHENIX, PRC 71, 034908 (2005), ins659749 "ppg019fig13": dN_ch/deta and N_part per 5% class.
   * STAR, PRC 88, 014904 (2013), ins1315466 "Table22": sqrt(<v2^2>) after removing nonflow, i.e.
     flow including event-by-event fluctuations -- the quantity the model's v2{2} estimates.
+  * Same paper, "Table25": sqrt(<v3^2>) after removing nonflow (the model's v3{2}).
   * STAR, PRL 92, 112301 (2004), ins630160 "fig3-1": <pT> of pi-, K-, pbar at |y| < 0.1 versus
     dN_ch/deta (|eta| < 0.5).
 
@@ -63,6 +64,11 @@ def main() -> None:
         rows.append({"observable": "v2_2", "centrality_low": b["low"], "centrality_high": b["high"], "n_part": "",
                      "dnch_deta": "", "value": f"{float(v['value']) / 100.0:.5g}", "error": f"{total_error(v, 0.01):.3g}",
                      "label": "STAR sqrt<v2^2>, nonflow removed", "source": "PRC 88 014904 (ins1315466)"})
+    star_v3 = table("ins1315466", "Table25.yaml")
+    for b, v in zip(star_v3["independent_variables"][0]["values"], star_v3["dependent_variables"][0]["values"]):
+        rows.append({"observable": "v3_2", "centrality_low": b["low"], "centrality_high": b["high"], "n_part": "",
+                     "dnch_deta": "", "value": f"{float(v['value']) / 100.0:.5g}", "error": f"{total_error(v, 0.01):.3g}",
+                     "label": "STAR sqrt<v3^2>, nonflow removed", "source": "PRC 88 014904 (ins1315466)"})
     star_pt = table("ins630160", "fig3-1.yaml")
     multiplicity = [float(v["value"]) for v in star_pt["independent_variables"][0]["values"]]
     for dv, observable in zip(star_pt["dependent_variables"], ("mean_pt_pion", "mean_pt_kaon", "mean_pt_proton")):

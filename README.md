@@ -90,13 +90,23 @@ In a multiplicity-matched Au+Au ensemble (eta/s = 0.16, free-streaming stress)
 v2{2} drops by 15-28% and v3{2} by 27-43% relative to the ideal fluid on the same
 events, which removes more than half of the ideal-fluid v2 excess over STAR; mean pT
 rises by 4-6% (see `docs/ROADMAP.md` and
-`docs/results/flow_ensemble_auau200_visc016_fs.csv`). Bulk viscosity is unstable for
-(zeta/s)_max >~ 0.1.
+`docs/results/flow_ensemble_auau200_visc016_fs.csv`). Started from the free-streaming
+bulk pressure, bulk viscosity is stable up to (zeta/s)_max = 0.2, and a Chapman-Enskog
+bulk delta-f (Landau-matched over the resonance gas) carries Pi into Cooper-Frye.
+With (zeta/s)_max = 0.1 the pion mean-pT excess over STAR falls from +42-55% to
++10-13%. An eta/s scan (0.08-0.20; `--eta-over-s-slope` adds a linear eta/s(T)
+above 154 MeV) fits STAR v2{2} and v3{2} jointly at eta/s ~ 0.14 (hydro only),
+although v2 alone prefers ~0.12 and v3 >= 0.2 (`docs/assets/eta-scan.png`).
+`--afterburner` runs a simplified hadronic cascade (`hic/hadronic_cascade.py`:
+stochastic test-particle collisions with additive-quark-model cross sections,
+baryon-antibaryon annihilation, resonance decays in flight); it raises v2 by ~11%
+and the proton mean pT by ~6%.
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
-pre-equilibrium solver, jet-medium interactions, hadronic rescattering (a
-SMASH/UrQMD afterburner), resonance spectral widths, or quantum statistics.
+pre-equilibrium solver, jet-medium interactions, a full hadronic transport
+(SMASH/UrQMD; the built-in afterburner is a simplified cascade), resonance
+spectral widths, or quantum statistics.
 
 ## Quick start
 
@@ -248,6 +258,7 @@ the marker is removed together with the fix.
 | `.\run_visualize_results.ps1` | Plotly report from generated CSV files |
 | `python -m hic.calibrate_normalization --parameter energy-scale --observable dnch_deta --target <dNch/deta>` | Tune the global `--energy-scale` (or `--initial-peak-energy`) to a multiplicity target |
 | `python -m hic.flow_ensemble --energy-scale <K> --events-per-class 10` | Centrality-binned ensemble: dNch/deta, identified mean pT, v2{2}, v3{2}, v2{2}(pT), epsilon_n |
+| `python -m hic.flow_ensemble --grid-size 180 --energy-scale 40.58 --eta-over-s 0.16 --zeta-over-s-max 0.1 --initial-shear free-streaming --afterburner` | Viscous ensemble with the hadronic afterburner (paired cascade on/off observables) |
 | `python -m hic.plot_flow_ensemble outputs/flow_ensemble.json [--data measured.csv]` | HTML report of an ensemble, optionally with measurements overlaid |
 | `python tools/fetch_measurements.py` | Refresh `data/measurements/auau200.csv` (PHENIX dNch/deta, STAR v2 and identified mean pT) from HEPData |
 | `python tools/make_pdg_reference.py` | Refresh the PDG reference used by the hadron tests (needs `pip install pdg`) |
