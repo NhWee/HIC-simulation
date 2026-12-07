@@ -5,7 +5,9 @@
    events are ranked by the initial-entropy proxy 0.5 (1 - alpha) N_part + alpha N_coll (the integral
    of the deposited source), the quantity the final multiplicity follows.
 2. For each centrality class, the first ``--events-per-class`` configurations of that class are run
-   through ``hic.blender_event_pipeline.simulate`` with one global ``--energy-scale``.
+   through ``hic.blender_event_pipeline.simulate`` with one global ``--energy-scale``. ``--first-event N``
+   skips the first N of them, so a run can be extended (or split across processes) and the parts pooled
+   with ``--from-json part1.json part2.json ...``.
 3. Flow is measured with two-particle cumulants on the Cooper-Frye pool of each event, excluding
    self-pairs and decay siblings, and with events weighted by their number of pairs:
 
@@ -167,6 +169,7 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
         members = [r for r in scan if low <= r["centrality_percent"] < high][: args.events_per_class]
         if len(members) < args.events_per_class:
             raise RuntimeError(f"only {len(members)} Glauber events in {low}-{high}%; increase --glauber-events")
+        members = members[args.first_event:]
         events = []
         for record in members:
             event = pipeline.parse_args(base + ["--seed", str(record["seed"]), "--impact-parameter", f"{record['impact_parameter']:.10g}"])
@@ -240,6 +243,42 @@ def summarize_events(events: list[dict], low: float, high: float) -> dict[str, o
         "failed_entropy_flux_ratio": [e["entropy_flux_ratio"] for e in events if not e["passed"]],
     })
     return summary
+
+
+# Settings that must agree for runs to be merged, with the defaults of runs that predate a setting.
+MERGE_SETTINGS = {
+    "energy_scale": None, "glauber_events": None, "b_max": None, "seed": None, "grid_size": None, "extent": None,
+    "candidate_pool": None, "eta_over_s": None, "zeta_over_s_max": None, "eta_over_s_slope": 0.0,
+    "initial_shear": None, "zeta_peak_temperature": None, "zeta_width": None, "nucleon_width": 0.45, "tau0": 0.6,
+    "afterburner": False, "test_particles": 8, "cross_section_scale": 1.0, "no_annihilation": False,
+}
+
+
+def merge_runs(results: list[dict[str, object]]) -> dict[str, object]:
+    """Pool the events of runs with the same settings class by class (an ensemble extended with --first-event)."""
+    def setting(result, key):
+        return result["settings"].get(key, MERGE_SETTINGS[key])
+
+    for other in results[1:]:
+        for key in MERGE_SETTINGS:
+            if setting(other, key) != setting(results[0], key):
+                raise ValueError(f"runs differ in {key}: {setting(results[0], key)} vs {setting(other, key)}")
+    pooled: dict[tuple[float, float], list[dict]] = {}
+    for result in results:
+        for entry in result["classes"]:
+            key = (entry["summary"]["centrality_low"], entry["summary"]["centrality_high"])
+            pooled.setdefault(key, []).extend(entry["events"])
+    classes = []
+    for (low, high), events in sorted(pooled.items()):
+        seeds = [e["seed"] for e in events]
+        if len(set(seeds)) != len(seeds):
+            raise ValueError(f"an event appears twice in {low:g}-{high:g}%")
+        events = sorted(events, key=lambda e: e["seed"])  # scan order
+        classes.append({"summary": {"centrality_low": low, "centrality_high": high}, "events": events})
+    settings = {**results[0]["settings"], **{k: setting(results[0], k) for k in MERGE_SETTINGS}}
+    settings.update(classes=",".join(f"{low:g}-{high:g}" for (low, high) in sorted(pooled)), first_event=0,
+                    events_per_class=min(len(c["events"]) for c in classes))
+    return {"description": results[0]["description"], "settings": settings, "classes": classes}
 
 
 def resummarize(result: dict[str, object]) -> dict[str, object]:
@@ -318,13 +357,16 @@ def write_summary_csv(result: dict[str, object], path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--energy-scale", type=float, default=None, help="Global normalization (see calibrate_normalization).")
-    parser.add_argument("--from-json", type=Path, default=None, help="Recompute class summaries of an existing run.")
+    parser.add_argument("--from-json", type=Path, nargs="+", default=None,
+                        help="Recompute class summaries of an existing run; several runs with the same settings are pooled.")
     parser.add_argument(
         "--population-events", type=int, default=300,
         help="Glauber events per class for the eccentricity correction (0 disables it).",
     )
     parser.add_argument("--classes", default=DEFAULT_CLASSES, help="Comma-separated centrality classes in percent.")
     parser.add_argument("--events-per-class", type=int, default=8)
+    parser.add_argument("--first-event", type=int, default=0,
+                        help="Skip the first N events of each class (run events N..events-per-class-1) to extend an earlier run.")
     parser.add_argument("--glauber-events", type=int, default=4000, help="Glauber configurations for the centrality scan.")
     parser.add_argument("--b-max", type=float, default=20.0, help="fm")
     parser.add_argument("--seed", type=int, default=7)
@@ -349,10 +391,12 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.from_json is not None:
-        result = resummarize(json.loads(args.from_json.read_text()))
+        result = resummarize(merge_runs([json.loads(path.read_text()) for path in args.from_json]))
     else:
         if args.energy_scale is None:
             parser.error("--energy-scale is required (unless --from-json)")
+        if not 0 <= args.first_event < args.events_per_class:
+            parser.error("--first-event must be in [0, --events-per-class)")
         print(f"Glauber scan: {args.glauber_events} events; classes {args.classes}; {args.events_per_class} hydro events each")
         result = run_ensemble(args)
     if args.population_events > 0:

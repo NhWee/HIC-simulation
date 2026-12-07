@@ -176,3 +176,31 @@ def test_geometry_correction_uses_the_run_nucleon_width():
         summary = flow_ensemble.add_geometry_correction(result, 30)["classes"][0]["summary"]
         eps3[width] = summary["eps3_2_population_source"]
     assert eps3[0.9] < 0.9 * eps3[0.3]
+
+
+def test_extended_runs_pool_into_the_first_events_of_each_class(tmp_path, monkeypatch):
+    import json
+
+    common = ["flow_ensemble", "--energy-scale", "80", "--classes", "20-40", "--glauber-events", "200",
+              "--grid-size", "40", "--extent", "14", "--candidate-pool", "20000", "--population-events", "0", "--cpu"]
+    for name, extra in (("a", ["--events-per-class", "1"]), ("b", ["--events-per-class", "2", "--first-event", "1"])):
+        monkeypatch.setattr("sys.argv", common + extra + ["--output", str(tmp_path / f"{name}.json")])
+        flow_ensemble.main()
+    monkeypatch.setattr("sys.argv", ["flow_ensemble", "--from-json", str(tmp_path / "b.json"), str(tmp_path / "a.json"),
+                                     "--population-events", "0", "--output", str(tmp_path / "merged.json")])
+    flow_ensemble.main()
+    parts = {name: json.loads((tmp_path / f"{name}.json").read_text()) for name in ("a", "b", "merged")}
+    scan = flow_ensemble.glauber_scan(flow_ensemble.pipeline.parse_args(["--cpu", "--grid-size", "40", "--extent", "14"]),
+                                      200, 20.0, 7)
+    expected = [r["seed"] for r in scan if 20 <= r["centrality_percent"] < 40][:2]
+    assert [e["seed"] for e in parts["a"]["classes"][0]["events"]] == expected[:1]
+    assert [e["seed"] for e in parts["b"]["classes"][0]["events"]] == expected[1:]
+    merged = parts["merged"]
+    assert [e["seed"] for e in merged["classes"][0]["events"]] == expected
+    assert merged["classes"][0]["summary"]["events"] == 2 and merged["settings"]["events_per_class"] == 2
+    with pytest.raises(ValueError, match="twice"):
+        flow_ensemble.merge_runs([parts["a"], parts["a"]])
+    other = json.loads(json.dumps(parts["b"]))
+    other["settings"]["eta_over_s"] = 0.2
+    with pytest.raises(ValueError, match="eta_over_s"):
+        flow_ensemble.merge_runs([parts["a"], other])
