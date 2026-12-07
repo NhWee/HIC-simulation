@@ -102,16 +102,15 @@ eta/s(T) = 0.08 + 1.0/GeV (T - 154 MeV) gives the flow of a constant ~0.11.
 stochastic test-particle collisions with additive-quark-model cross sections,
 baryon-antibaryon annihilation, resonance decays in flight); in 20-50% centrality
 it raises v2 by 9 +- 1% and v3 by 18 +- 4% (120 events), and the proton mean pT by ~6%.
-Initial-condition tests (`--tau0`, `--nucleon-width`;
-`docs/assets/ic-tests.png`): a longer free-streaming time raises v2 and v3 together
-and the pion mean pT (from +12% to +24% over STAR at tau0 = 1.5 fm/c), so it leaves
-the v3/v2 excess unchanged. With 24 events per class (`docs/assets/flow-24ev.png`;
-extend a run with `--first-event` and pool parts with `--from-json a.json b.json ...`)
-the baseline overshoots STAR v3/v2 by a factor 1.40 +- 0.06 and the v2 slope
-(40-50% over 0-20%, relative to STAR) by 1.17 +- 0.06 (model statistics only).
-A 0.8 fm nucleon lowers these to 1.26 +- 0.05 and 1.09 +- 0.05, but it also lowers
-v2 by 13%, and an estimate from the eta/s scan suggests that lowering eta/s to restore
-v2 brings both back.
+Initial-condition tests (`--tau0`, `--nucleon-width`; 24 events per class,
+`docs/assets/ic-tests.png`; extend a run with `--first-event` and pool parts with
+`--from-json a.json b.json ...`): the baseline overshoots STAR v3/v2 by a factor
+1.40 +- 0.06 and the v2 slope (40-50% over 0-20%, relative to STAR) by 1.17 +- 0.06
+(model statistics only). A longer free-streaming time raises v2 and v3 together and
+the pion mean pT (from +12% to +24% over STAR at tau0 = 1.5 fm/c), and leaves v3/v2
+as bad or slightly worse (1.46-1.50). A 0.8 fm nucleon lowers v3/v2 and the slope to
+1.26 +- 0.05 and 1.09 +- 0.05, but it also lowers v2 by 13%, and an estimate from the
+eta/s scan suggests that lowering eta/s to restore v2 brings both back.
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
