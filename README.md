@@ -96,7 +96,8 @@ bulk delta-f (Landau-matched over the resonance gas) carries Pi into Cooper-Frye
 With (zeta/s)_max = 0.1 the pion mean-pT excess over STAR falls from +42-55% to
 +10-13%. An eta/s scan (0.08-0.20; `--eta-over-s-slope` adds a linear eta/s(T)
 above 154 MeV) fits STAR v2{2} and v3{2} jointly at eta/s ~ 0.14 (hydro only),
-although v2 alone prefers ~0.12 and v3 >= 0.2 (`docs/assets/eta-scan.png`).
+although v2 alone prefers ~0.12 and v3 >= 0.2 (`docs/assets/eta-scan.png`);
+eta/s(T) = 0.08 + 1.0/GeV (T - 154 MeV) gives the flow of a constant ~0.11.
 `--afterburner` runs a simplified hadronic cascade (`hic/hadronic_cascade.py`:
 stochastic test-particle collisions with additive-quark-model cross sections,
 baryon-antibaryon annihilation, resonance decays in flight); it raises v2 by ~11%
