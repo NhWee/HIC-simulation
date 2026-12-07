@@ -83,5 +83,6 @@ def test_cascade_without_collisions_reproduces_cooper_frye_observables():
     assert abs(obs["mean_pt_pion"] / pool.mean_pt_identified[0] - 1.0) < 0.015
     assert abs(obs["mean_pt_proton"] / pool.mean_pt_identified[2] - 1.0) < 0.04
     assert abs(obs["dnch_deta"] / pool.dnch_deta - 1.0) < 0.04
-    assert abs(obs["v2_participant_plane"] - pool_v2) < 0.006
+    # ~1.6e4 reference hadrons with decay correlations: statistical error ~0.007.
+    assert abs(obs["v2_participant_plane"] - pool_v2) < 0.02 and pool_v2 > 0.04
     assert obs["collisions_per_hadron"] == 0.0
