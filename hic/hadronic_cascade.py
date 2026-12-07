@@ -163,7 +163,18 @@ def rambo(total_energy: float, masses: np.ndarray, rng: np.random.Generator) -> 
     return p
 
 
+def _annihilation_pion_count(sqrt_s: float, total_charge: int, pion_mass: float, rng: np.random.Generator) -> int | None:
+    """Pions from a baryon-antibaryon annihilation: Poisson with mean sqrt(s)/0.38 GeV, at least two and at least
+    |Q| (Q = 3 for e.g. Delta++ + anti-Delta-); None if they do not fit below sqrt(s)."""
+    n_max = int(sqrt_s / pion_mass)
+    n = int(np.clip(rng.poisson(sqrt_s / 0.38), 2, max(n_max, 2)))
+    n = max(n, abs(total_charge))
+    return None if n * pion_mass >= sqrt_s else n
+
+
 def _pion_charges(total_charge: int, n: int, rng: np.random.Generator) -> list[int]:
+    if abs(total_charge) > n:
+        raise ValueError(f"{n} pions cannot carry charge {total_charge}")
     charges = [int(np.sign(total_charge))] * abs(total_charge)
     rest = n - len(charges)
     pairs = int(rng.binomial(rest // 2, 2.0 / 3.0)) if rest >= 2 else 0
@@ -299,11 +310,11 @@ def run_cascade(
                             a, b = int(i[k]), int(j[k])
                             total_p = momentum[a] + momentum[b]
                             sqrt_s = math.sqrt(max(total_p[0] ** 2 - total_p[1:] @ total_p[1:], 0.0))
-                            n_max = int(sqrt_s / mass[pion_ids[1]])
-                            n = int(np.clip(rng.poisson(sqrt_s / 0.38), 2, max(n_max, 2)))
-                            if n * mass[pion_ids[1]] >= sqrt_s:
+                            total_charge = int(charge[state[a]] + charge[state[b]])
+                            n = _annihilation_pion_count(sqrt_s, total_charge, float(mass[pion_ids[1]]), rng)
+                            if n is None:
                                 continue
-                            charges = _pion_charges(int(charge[state[a]] + charge[state[b]]), n, rng)
+                            charges = _pion_charges(total_charge, n, rng)
                             ids = np.asarray([pion_ids[c] for c in charges])
                             rest = rambo(sqrt_s, mass[ids], rng)
                             new_state.append(ids)

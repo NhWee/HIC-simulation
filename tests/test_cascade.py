@@ -41,6 +41,28 @@ def test_collisions_and_annihilation_conserve_four_momentum_and_charges():
     np.testing.assert_allclose(shell, mass**2, atol=1e-8)
 
 
+def test_annihilation_pions_carry_a_charge_of_three():
+    # Delta++ + anti-Delta- has Q = 3; drawing two pions for it used to crash the cascade.
+    rng = np.random.default_rng(4)
+    pion_mass = 0.13957
+    counts = [hc._annihilation_pion_count(2.5, 3, pion_mass, rng) for _ in range(4000)]
+    assert min(counts) == 3 and max(counts) > 6
+    for n in counts[:200]:
+        charges = hc._pion_charges(3, n, rng)
+        assert len(charges) == n and sum(charges) == 3
+    assert hc._annihilation_pion_count(0.40, 3, pion_mass, rng) is None
+    states, index = hadron_table()
+    name = {k: v for v, k in index.items()}
+    delta_pp = next(k for k, s in enumerate(states) if s.baryon == 1 and s.charge == 2 and s.strangeness == 0)
+    anti_delta_m = next(k for k, s in enumerate(states) if s.baryon == -1 and s.charge == 1 and s.strangeness == 0)
+    state, momentum, position, time = _thermal_box([name[delta_pp], name[anti_delta_m]], 400, 0.16, 3.0, rng)
+    settings = hc.CascadeSettings(n_test=1, dt=0.1, t_end=0.5, cross_section_scale=3.0)
+    result = hc.run_cascade(state, momentum, position, time, rng, settings, decay_remaining=False)
+    assert result.annihilations > 20
+    assert sum(states[i].charge for i in result.state) == sum(states[i].charge for i in state)
+    np.testing.assert_allclose(result.momentum.sum(axis=0), momentum.sum(axis=0), rtol=1e-9, atol=1e-8)
+
+
 def test_stochastic_collision_rate_matches_kinetic_theory():
     """dN_coll/dt = (1/2) n^2 <v_rel> sigma V for a uniform gas (per physical event, N_test test particles).
 
