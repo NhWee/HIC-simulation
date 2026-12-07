@@ -1400,7 +1400,8 @@ def physics_audit(
                 if not viscous_parameters(args).active
                 else 0.97 < entropy_ratio < 2.0
             )
-            and float(np.min(particles.cooper_frye_weight)) >= 0.0
+            # The displayed sample can be empty (one primary that decays only to photons, e.g. pi0 -> gamma gamma).
+            and float(np.min(particles.cooper_frye_weight, initial=0.0)) >= 0.0
             # Converging transverse flow (e.g. a cold hole between hot spots filling in) can compress and
             # reheat the fluid, so the hottest cell need not cool monotonically. What ideal hydro with
             # expansion cannot do is exceed the initial peak: that would signal an instability.
