@@ -95,9 +95,10 @@ bulk pressure, bulk viscosity is stable up to (zeta/s)_max = 0.2, and a Chapman-
 bulk delta-f (Landau-matched over the resonance gas) carries Pi into Cooper-Frye.
 With (zeta/s)_max = 0.1 the pion mean-pT excess over STAR falls from +42-55% to
 +10-13%. An eta/s scan (0.08-0.20; `--eta-over-s-slope` adds a linear eta/s(T)
-above 154 MeV) shows that no single eta/s fits STAR v2{2} and v3{2} together: v2 alone
-prefers 0.121 +- 0.012 and v3 alone 0.22 +- 0.02 (hydro only, `docs/assets/eta-scan.png`);
-eta/s(T) = 0.08 + 1.0/GeV (T - 154 MeV) gives the flow of a constant ~0.11.
+above 154 MeV; 24 events per class) shows that no single eta/s fits STAR v2{2} and
+v3{2} together: v2 alone prefers 0.145 +- 0.011 and v3 alone 0.23 +- 0.013 (hydro only,
+the v3 value extrapolated just past the scan; `docs/assets/eta-scan.png`);
+eta/s(T) = 0.08 + 1.0/GeV (T - 154 MeV) gives the flow of a constant ~0.105-0.11.
 `--afterburner` runs a simplified hadronic cascade (`hic/hadronic_cascade.py`:
 stochastic test-particle collisions with additive-quark-model cross sections,
 baryon-antibaryon annihilation, resonance decays in flight); in 20-50% centrality
