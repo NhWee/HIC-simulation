@@ -112,6 +112,13 @@ the pion mean pT (from +12% to +24% over STAR at tau0 = 1.5 fm/c), and leaves v3
 as bad or slightly worse (1.46-1.50). A 0.8 fm nucleon lowers v3/v2 and the slope to
 1.26 +- 0.05 and 1.09 +- 0.05, but it also lowers v2 by 13%, and an estimate from the
 eta/s scan suggests that lowering eta/s to restore v2 brings both back.
+`--reduced-thickness-p` deposits the TRENTo generalized mean of the participant
+thicknesses (p = 0: sqrt(T_A T_B)) and `--fluctuation-k` adds Gamma(k) weights per
+nucleon; centrality then follows the integral of the fluctuating source. At eta/s = 0.16,
+p = 0 with k = 1 raises v2 by 17-27% and gives v3/v2 1.32 +- 0.05 and a slope of
+1.11 +- 0.05. Combined with the eta/s scan (assuming the two factorise), v2 and v3 then
+prefer the same eta/s, ~0.27 for hydro alone, where the baseline left them 5 sigma apart.
+This has not yet been checked with a direct run at that eta/s.
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
