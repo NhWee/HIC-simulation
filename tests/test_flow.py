@@ -86,6 +86,55 @@ def test_glauber_scan_orders_centrality_and_reproduces_event_geometry():
     assert (geometry.n_part, geometry.n_coll) == (record["n_part"], record["n_coll"])
 
 
+def test_fluctuation_weights_are_reproducible_gamma_weights():
+    first = pipeline.fluctuation_weights(41, 20000, 7, 2.0)
+    again = pipeline.fluctuation_weights(41, 20000, 900, 2.0)
+    # Same seed, same nucleon weights, whatever the number of collisions.
+    assert np.array_equal(first.nucleus_a, again.nucleus_a) and np.array_equal(first.nucleus_b, again.nucleus_b)
+    assert first.collisions.size == 7 and np.array_equal(first.collisions, again.collisions[:7])
+    weights = np.concatenate((first.nucleus_a, first.nucleus_b))
+    assert weights.mean() == pytest.approx(1.0, abs=0.02)
+    assert weights.var() == pytest.approx(0.5, rel=0.05)  # 1 / k
+    assert pipeline.fluctuation_weights(41, 197, 7, 0.0) is None
+
+
+def test_reduced_thickness_of_order_one_is_the_wounded_nucleon_source():
+    import torch
+
+    xx, yy, _ = pipeline.make_grid(50, 6.0, torch.device("cpu"))
+    rng = np.random.default_rng(5)
+    part_a, part_b = tuple(rng.normal(-0.5, 1.5, (2, 12))), tuple(rng.normal(0.5, 1.5, (2, 9)))
+    weights = (rng.gamma(1.0, 1.0, 12), rng.gamma(1.0, 1.0, 9), np.empty(0))
+    wounded = pipeline.deposit_source(xx, yy, part_a, part_b, (np.empty(0), np.empty(0)), weights,
+                                      pipeline.parse_args(["--binary-fraction", "0"]))
+    p1 = pipeline.deposit_source(xx, yy, part_a, part_b, (np.empty(0), np.empty(0)), weights,
+                                 pipeline.parse_args(["--reduced-thickness-p", "1"]))
+    assert torch.allclose(wounded, p1, atol=1.0e-6)
+    p0 = pipeline.deposit_source(xx, yy, part_a, part_b, (np.empty(0), np.empty(0)), weights,
+                                 pipeline.parse_args(["--reduced-thickness-p", "0"]))
+    assert bool((p0 <= p1 + 1.0e-6).all())  # geometric mean <= arithmetic mean
+
+
+@pytest.mark.parametrize("options", [["--fluctuation-k", "1"], ["--reduced-thickness-p", "0"],
+                                     ["--reduced-thickness-p", "0", "--fluctuation-k", "1"]])
+def test_centrality_follows_the_integral_of_the_fluctuating_source(options):
+    """The scan must rank events by the source the hydro event actually deposits."""
+    import torch
+
+    event_args = pipeline.parse_args(["--cpu", "--grid-size", "40"] + options)
+    scan = flow_ensemble.glauber_scan(event_args, 300, 20.0, seed=3)
+    plain = flow_ensemble.glauber_scan(pipeline.parse_args(["--cpu", "--grid-size", "40"]), 300, 20.0, seed=3)
+    assert [r["seed"] for r in scan] == [r["seed"] for r in plain]  # same configurations, new ranking
+    assert [r["centrality_percent"] for r in scan] != [r["centrality_percent"] for r in plain]
+    xx, yy, dx = pipeline.make_grid(121, 15.0, torch.device("cpu"))
+    for record in sorted(scan, key=lambda r: r["centrality_percent"])[10:200:60]:
+        args = pipeline.parse_args(["--cpu", "--energy-scale", "40", "--seed", str(record["seed"]),
+                                    "--impact-parameter", f"{record['impact_parameter']:.10g}"] + options)
+        geometry = pipeline.build_event_geometry(args, xx, yy, np.random.default_rng(args.seed))
+        assert geometry.n_part == record["n_part"]
+        assert float(geometry.source.sum()) * dx * dx == pytest.approx(record["source_proxy"], rel=0.01)
+
+
 def test_jackknife_of_a_ratio_of_sums():
     num = np.asarray([1.0, 2.0, 3.0, 4.0])
     den = np.ones(4)

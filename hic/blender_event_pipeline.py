@@ -159,6 +159,7 @@ def deposit_gaussians(
     points_x: np.ndarray,
     points_y: np.ndarray,
     width: float,
+    weights: np.ndarray | None = None,
 ) -> torch.Tensor:
     if points_x.size == 0:
         return torch.zeros_like(xx)
@@ -170,8 +171,105 @@ def deposit_gaussians(
         px = torch.as_tensor(points_x[start:end], dtype=xx.dtype, device=xx.device).view(-1, 1, 1)
         py = torch.as_tensor(points_y[start:end], dtype=yy.dtype, device=yy.device).view(-1, 1, 1)
         distance2 = (xx.unsqueeze(0) - px) ** 2 + (yy.unsqueeze(0) - py) ** 2
-        result += torch.exp(-distance2 / (2.0 * sigma2)).sum(dim=0) * normalization
+        gaussians = torch.exp(-distance2 / (2.0 * sigma2))
+        if weights is not None:
+            gaussians = gaussians * torch.as_tensor(weights[start:end], dtype=xx.dtype, device=xx.device).view(-1, 1, 1)
+        result += gaussians.sum(dim=0) * normalization
     return result
+
+
+FLUCTUATION_STREAM = 0x5EED  # second seed word of the fluctuation generator, independent of the nucleon positions
+
+
+@dataclass
+class FluctuationWeights:
+    nucleus_a: np.ndarray  # one weight per nucleon of A (only participants deposit)
+    nucleus_b: np.ndarray
+    collisions: np.ndarray  # one weight per binary collision
+
+
+def fluctuation_weights(seed: int, mass_number: int, n_coll: int, shape: float) -> FluctuationWeights | None:
+    """Per-nucleon (and per-collision) multiplicity fluctuations: Gamma weights with mean 1 and variance 1/shape.
+
+    They come from their own generator, seeded by the event seed, so the nucleon positions and the later
+    particle sampling are the same as without fluctuations, and the centrality scan can reproduce them.
+    The nucleon weights are drawn first so they do not depend on the number of collisions.
+    """
+    if shape <= 0.0:
+        return None
+    rng = np.random.default_rng([seed, FLUCTUATION_STREAM])
+    scale = 1.0 / shape
+    return FluctuationWeights(rng.gamma(shape, scale, mass_number), rng.gamma(shape, scale, mass_number),
+                              rng.gamma(shape, scale, n_coll))
+
+
+def generalized_mean(thickness_a, thickness_b, p: float):
+    """TRENTo reduced thickness ((T_A^p + T_B^p) / 2)^(1/p); p = 0 is the geometric mean sqrt(T_A T_B)."""
+    if p == 0.0:
+        return (thickness_a * thickness_b) ** 0.5
+    return (0.5 * (thickness_a**p + thickness_b**p)) ** (1.0 / p)
+
+
+def deposit_source(
+    xx: torch.Tensor,
+    yy: torch.Tensor,
+    participants_a: tuple[np.ndarray, np.ndarray],
+    participants_b: tuple[np.ndarray, np.ndarray],
+    collisions: tuple[np.ndarray, np.ndarray],
+    weights: tuple[np.ndarray, np.ndarray, np.ndarray] | None,
+    args: argparse.Namespace,
+) -> torch.Tensor:
+    """Initial source from participant and collision positions (weights: per participant of A, of B, per collision).
+
+    Without --reduced-thickness-p it is the two-component mix
+        0.5 (1 - alpha) (T_A + T_B) + alpha T_coll,
+    with T the sum of unit Gaussians of width w; with it, the participant thicknesses are combined by the
+    generalized mean of order p, and the binary collisions do not enter.
+    """
+    weight_a, weight_b, weight_coll = weights if weights is not None else (None, None, None)
+    thickness_a = deposit_gaussians(xx, yy, participants_a[0], participants_a[1], args.nucleon_width, weight_a)
+    thickness_b = deposit_gaussians(xx, yy, participants_b[0], participants_b[1], args.nucleon_width, weight_b)
+    p = getattr(args, "reduced_thickness_p", None)
+    if p is not None:
+        return generalized_mean(thickness_a.clamp_min(0.0), thickness_b.clamp_min(0.0), p)
+    binary = deposit_gaussians(xx, yy, collisions[0], collisions[1], args.nucleon_width, weight_coll)
+    return 0.5 * (1.0 - args.binary_fraction) * (thickness_a + thickness_b) + args.binary_fraction * binary
+
+
+def source_integral(
+    participants_a: tuple[np.ndarray, np.ndarray],
+    participants_b: tuple[np.ndarray, np.ndarray],
+    weights: tuple[np.ndarray, np.ndarray, np.ndarray] | None,
+    n_coll: int,
+    args: argparse.Namespace,
+    spacing: float = 0.25,
+    extent: float = 10.0,
+) -> float:
+    """Integral of the deposited source, the initial-entropy proxy that orders events in centrality.
+
+    For the two-component mix the Gaussians are normalised, so it is 0.5 (1 - alpha) sum w_part + alpha sum w_coll
+    (0.5 (1 - alpha) N_part + alpha N_coll without fluctuations). The generalized mean is integrated on a
+    coarse grid, with the Gaussians factorised in x and y.
+    """
+    alpha = args.binary_fraction
+    p = getattr(args, "reduced_thickness_p", None)
+    if p is None:
+        if weights is None:
+            return 0.5 * (1.0 - alpha) * (participants_a[0].size + participants_b[0].size) + alpha * n_coll
+        return 0.5 * (1.0 - alpha) * float(weights[0].sum() + weights[1].sum()) + alpha * float(weights[2].sum())
+    axis = np.arange(-extent, extent + 0.5 * spacing, spacing)
+    sigma2 = max(args.nucleon_width**2, 1.0e-8)
+
+    def thickness(points, weight):
+        gx = np.exp(-((axis[None, :] - np.asarray(points[0], dtype=float)[:, None]) ** 2) / (2.0 * sigma2))
+        gy = np.exp(-((axis[None, :] - np.asarray(points[1], dtype=float)[:, None]) ** 2) / (2.0 * sigma2))
+        if weight is not None:
+            gy = gy * np.asarray(weight, dtype=float)[:, None]
+        return gy.T @ gx / (2.0 * math.pi * sigma2)  # [y, x]
+
+    weight_a, weight_b = (weights[0], weights[1]) if weights is not None else (None, None)
+    density = generalized_mean(thickness(participants_a, weight_a), thickness(participants_b, weight_b), p)
+    return float(density.sum() * spacing * spacing)
 
 
 def build_event_geometry(
@@ -196,10 +294,11 @@ def build_event_geometry(
     participant_b_x = nucleus_b[participant_b, 0]
     participant_b_y = nucleus_b[participant_b, 1] + 0.5 * args.impact_parameter
 
-    wounded_a = deposit_gaussians(xx, yy, participant_a_x, participant_a_y, args.nucleon_width)
-    wounded_b = deposit_gaussians(xx, yy, participant_b_x, participant_b_y, args.nucleon_width)
-    binary = deposit_gaussians(xx, yy, collision_x, collision_y, args.nucleon_width)
-    source = 0.5 * (1.0 - args.binary_fraction) * (wounded_a + wounded_b) + args.binary_fraction * binary
+    fluctuations = fluctuation_weights(args.seed, args.mass_number, int(collision_x.size), getattr(args, "fluctuation_k", 0.0))
+    weights = None if fluctuations is None else (
+        fluctuations.nucleus_a[participant_a], fluctuations.nucleus_b[participant_b], fluctuations.collisions)
+    source = deposit_source(xx, yy, (participant_a_x, participant_a_y), (participant_b_x, participant_b_y),
+                            (collision_x, collision_y), weights, args)
     source_max = float(torch.max(source).detach().cpu())
     if source_max <= 0.0:
         raise RuntimeError("The sampled Glauber event has no binary collisions. Change the seed or impact parameter.")
@@ -1580,6 +1679,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--inelastic-cross-section", type=float, default=4.2, help="fm^2")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="fm")
     parser.add_argument("--binary-fraction", type=float, default=0.14)
+    parser.add_argument(
+        "--fluctuation-k",
+        type=float,
+        default=0.0,
+        help="Gamma shape k of per-participant (and per-collision) source weights, mean 1 and variance 1/k (0: none).",
+    )
+    parser.add_argument(
+        "--reduced-thickness-p",
+        type=float,
+        default=None,
+        help="Deposit the generalized mean ((T_A^p + T_B^p)/2)^(1/p) of the participant thicknesses (TRENTo; "
+        "p = 0 is sqrt(T_A T_B)) instead of the wounded + binary mix; --binary-fraction is then unused.",
+    )
     parser.add_argument("--grid-size", type=int, default=160)
     parser.add_argument("--extent", type=float, default=12.0, help="Transverse half-width in fm.")
     parser.add_argument(
@@ -1670,6 +1782,8 @@ def validate_args(args: argparse.Namespace) -> None:
         )
     if not 0.0 < args.tau_initial < args.tau0:
         raise SystemExit("tau-initial must be positive and smaller than tau0")
+    if getattr(args, "fluctuation_k", 0.0) < 0.0:
+        raise SystemExit("fluctuation-k must be positive (or 0 for no fluctuations)")
     if args.preeq_snapshots < 2 or args.preeq_angles < 8:
         raise SystemExit("pre-equilibrium requires at least 2 snapshots and 8 angular streams")
 

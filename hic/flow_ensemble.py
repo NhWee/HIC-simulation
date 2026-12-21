@@ -2,8 +2,10 @@
 
 1. Centrality is defined from a Monte Carlo Glauber scan with the same nuclear geometry as the
    hydro events: b is drawn from p(b) ~ b, each configuration is identified by its random seed, and
-   events are ranked by the initial-entropy proxy 0.5 (1 - alpha) N_part + alpha N_coll (the integral
-   of the deposited source), the quantity the final multiplicity follows.
+   events are ranked by the integral of the deposited source, the initial-entropy proxy that the final
+   multiplicity follows: 0.5 (1 - alpha) N_part + alpha N_coll for the default two-component source,
+   including the per-nucleon weights with --fluctuation-k and the generalized mean with
+   --reduced-thickness-p.
 2. For each centrality class, the first ``--events-per-class`` configurations of that class are run
    through ``hic.blender_event_pipeline.simulate`` with one global ``--energy-scale``. ``--first-event N``
    skips the first N of them, so a run can be extended (or split across processes) and the parts pooled
@@ -48,6 +50,16 @@ def parse_classes(text: str) -> list[tuple[float, float]]:
     return classes
 
 
+def initial_condition_options(settings: dict) -> list[str]:
+    """Pipeline options for the source fluctuations and deposition rule of a run (absent in older runs)."""
+    options = []
+    if settings.get("fluctuation_k", 0.0):
+        options += ["--fluctuation-k", str(settings["fluctuation_k"])]
+    if settings.get("reduced_thickness_p") is not None:
+        options += ["--reduced-thickness-p", str(settings["reduced_thickness_p"])]
+    return options
+
+
 def glauber_scan(event_args: argparse.Namespace, events: int, b_max: float, seed: int) -> list[dict[str, float]]:
     """Glauber configurations keyed by seed, reproducing ``build_event_geometry`` for that seed."""
     b_rng = np.random.default_rng(seed)
@@ -66,13 +78,19 @@ def glauber_scan(event_args: argparse.Namespace, events: int, b_max: float, seed
         if n_coll == 0:
             continue  # not an inelastic event
         n_part = int(part_a.sum() + part_b.sum())
-        alpha = event_args.binary_fraction
+        fluctuations = pipeline.fluctuation_weights(configuration_seed, event_args.mass_number, n_coll,
+                                                    getattr(event_args, "fluctuation_k", 0.0))
+        weights = None if fluctuations is None else (
+            fluctuations.nucleus_a[part_a], fluctuations.nucleus_b[part_b], fluctuations.collisions)
+        # Participant positions as build_event_geometry places them (nucleus A at -b/2, B at +b/2).
+        participants_a = (a[part_a, 0], a[part_a, 1] - 0.5 * b)
+        participants_b = (c[part_b, 0], c[part_b, 1] + 0.5 * b)
         records.append({
             "seed": configuration_seed,
             "impact_parameter": b,
             "n_part": n_part,
             "n_coll": n_coll,
-            "source_proxy": 0.5 * (1.0 - alpha) * n_part + alpha * n_coll,
+            "source_proxy": pipeline.source_integral(participants_a, participants_b, weights, n_coll, event_args),
         })
     order = np.argsort([-r["source_proxy"] for r in records], kind="stable")
     for rank, index in enumerate(order):
@@ -156,6 +174,7 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
              "--initial-shear", args.initial_shear, "--zeta-peak-temperature", str(args.zeta_peak_temperature),
              "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope),
              "--nucleon-width", str(args.nucleon_width), "--tau0", str(args.tau0)]
+    base += initial_condition_options(vars(args))
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
     scan = glauber_scan(event_args, args.glauber_events, args.b_max, args.seed)
@@ -250,7 +269,8 @@ MERGE_SETTINGS = {
     "energy_scale": None, "glauber_events": None, "b_max": None, "seed": None, "grid_size": None, "extent": None,
     "candidate_pool": None, "eta_over_s": None, "zeta_over_s_max": None, "eta_over_s_slope": 0.0,
     "initial_shear": None, "zeta_peak_temperature": None, "zeta_width": None, "nucleon_width": 0.45, "tau0": 0.6,
-    "afterburner": False, "test_particles": 8, "cross_section_scale": 1.0, "no_annihilation": False,
+    "fluctuation_k": 0.0, "reduced_thickness_p": None, "afterburner": False, "test_particles": 8,
+    "cross_section_scale": 1.0, "no_annihilation": False,
 }
 
 
@@ -320,7 +340,8 @@ def add_geometry_correction(result: dict[str, object], population_events: int) -
     settings = result["settings"]
     # Runs that predate --nucleon-width used the pipeline default (0.45 fm).
     event_args = pipeline.parse_args(["--grid-size", str(settings["grid_size"]), "--extent", str(settings["extent"]), "--cpu",
-                                      "--nucleon-width", str(settings.get("nucleon_width", 0.45))])
+                                      "--nucleon-width", str(settings.get("nucleon_width", 0.45))]
+                                     + initial_condition_options(settings))
     scan = glauber_scan(event_args, settings["glauber_events"], settings["b_max"], settings["seed"])
     for entry in result["classes"]:
         summary = entry["summary"]
@@ -390,6 +411,10 @@ def main() -> None:
     parser.add_argument("--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="Gaussian width of the deposited nucleons (fm).")
     parser.add_argument("--tau0", type=float, default=0.6, help="End of free streaming / start of hydro (fm/c).")
+    parser.add_argument("--fluctuation-k", type=float, default=0.0,
+                        help="Gamma shape of per-nucleon source weights (variance 1/k; 0: none). Also enters the centrality ranking.")
+    parser.add_argument("--reduced-thickness-p", type=float, default=None,
+                        help="Deposit the TRENTo generalized mean of order p of the participant thicknesses (0: sqrt(T_A T_B)).")
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
     parser.add_argument("--afterburner", action="store_true",
