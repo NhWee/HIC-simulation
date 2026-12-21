@@ -94,7 +94,7 @@ rises by 4-6% (see `docs/ROADMAP.md` and
 bulk pressure, bulk viscosity is stable up to (zeta/s)_max = 0.2, and a Chapman-Enskog
 bulk delta-f (Landau-matched over the resonance gas) carries Pi into Cooper-Frye.
 With (zeta/s)_max = 0.1 the pion mean-pT excess over STAR falls from +42-55% to
-+10-13%. An eta/s scan (0.08-0.28; `--eta-over-s-slope` adds a linear eta/s(T)
++10-13%. An eta/s scan (0.08-0.36; `--eta-over-s-slope` adds a linear eta/s(T)
 above 154 MeV; 24 events per class) shows that no single eta/s fits STAR v2{2} and
 v3{2} together: v2 alone prefers 0.145 +- 0.012 and v3 alone 0.26 +- 0.02 (hydro only,
 about 5 sigma apart; `docs/assets/eta-scan-vs-eta.png`, `docs/assets/eta-scan.png`);
