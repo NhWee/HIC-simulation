@@ -118,7 +118,9 @@ nucleon; centrality then follows the integral of the fluctuating source. At eta/
 p = 0 with k = 1 raises v2 by 17-27% and gives v3/v2 1.32 +- 0.05 and a slope of
 1.11 +- 0.05. Combined with the eta/s scan (assuming the two factorise), v2 and v3 then
 prefer the same eta/s, ~0.27 for hydro alone, where the baseline left them 5 sigma apart.
-This has not yet been checked with a direct run at that eta/s.
+A direct run at eta/s = 0.28 confirms this: v2 is 0.95-1.04 and v3 0.91-1.14 of STAR
+(chi2 9.8 for 8 points), with a slope of 1.08 +- 0.04 and v3/v2 1.06 +- 0.05, but the
+pion mean pT rises to 16-19% above STAR.
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
