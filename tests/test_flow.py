@@ -270,3 +270,25 @@ def test_extended_runs_pool_into_the_first_events_of_each_class(tmp_path, monkey
     other["settings"]["eta_over_s"] = 0.2
     with pytest.raises(ValueError, match="eta_over_s"):
         flow_ensemble.merge_runs([parts["a"], other])
+    hot = json.loads(json.dumps(parts["b"]))
+    hot["settings"]["freezeout_temperature"] = 0.155
+    with pytest.raises(ValueError, match="freezeout_temperature"):
+        flow_ensemble.merge_runs([parts["a"], hot])
+    legacy = json.loads(json.dumps(parts["b"]))
+    del legacy["settings"]["freezeout_temperature"]  # runs that predate the option used 0.145 GeV
+    assert flow_ensemble.merge_runs([parts["a"], legacy])["settings"]["freezeout_temperature"] == 0.145
+
+
+def test_switching_temperature_reaches_the_events(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr("sys.argv", ["flow_ensemble", "--energy-scale", "80", "--classes", "20-40", "--glauber-events", "200",
+                                     "--grid-size", "40", "--extent", "14", "--candidate-pool", "20000",
+                                     "--population-events", "0", "--cpu", "--events-per-class", "1",
+                                     "--freezeout-temperature", "0.16", "--output", str(tmp_path / "hot.json")])
+    flow_ensemble.main()
+    run = json.loads((tmp_path / "hot.json").read_text())
+    event = run["classes"][0]["events"][0]
+    assert run["settings"]["freezeout_temperature"] == 0.16
+    # Hydro stops once the hottest cell has cooled below the switching temperature.
+    assert 0.155 < event["final_max_temperature_gev"] < 0.16

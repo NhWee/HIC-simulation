@@ -173,7 +173,8 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
     base += ["--eta-over-s", str(args.eta_over_s), "--zeta-over-s-max", str(args.zeta_over_s_max),
              "--initial-shear", args.initial_shear, "--zeta-peak-temperature", str(args.zeta_peak_temperature),
              "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope),
-             "--nucleon-width", str(args.nucleon_width), "--tau0", str(args.tau0)]
+             "--nucleon-width", str(args.nucleon_width), "--tau0", str(args.tau0),
+             "--freezeout-temperature", str(args.freezeout_temperature)]
     base += initial_condition_options(vars(args))
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
@@ -270,7 +271,7 @@ MERGE_SETTINGS = {
     "candidate_pool": None, "eta_over_s": None, "zeta_over_s_max": None, "eta_over_s_slope": 0.0,
     "initial_shear": None, "zeta_peak_temperature": None, "zeta_width": None, "nucleon_width": 0.45, "tau0": 0.6,
     "fluctuation_k": 0.0, "reduced_thickness_p": None, "afterburner": False, "test_particles": 8,
-    "cross_section_scale": 1.0, "no_annihilation": False,
+    "cross_section_scale": 1.0, "no_annihilation": False, "freezeout_temperature": 0.145,
 }
 
 
@@ -417,6 +418,8 @@ def main() -> None:
                         help="Deposit the TRENTo generalized mean of order p of the participant thicknesses (0: sqrt(T_A T_B)).")
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
+    parser.add_argument("--freezeout-temperature", type=float, default=0.145,
+                        help="Particlization (switching) temperature in GeV; the afterburner starts from this surface.")
     parser.add_argument("--afterburner", action="store_true",
                         help="Also run the hadronic cascade (hic.hadronic_cascade) on each surface, with and without collisions.")
     parser.add_argument("--test-particles", type=int, default=8, help="Cascade test particles per hadron.")
