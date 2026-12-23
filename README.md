@@ -123,6 +123,12 @@ A direct run at eta/s = 0.28 confirms this: v2 is 0.95-1.04 and v3 0.91-1.14 of 
 pion mean pT rises to 16-19% above STAR. The hadronic afterburner raises v2 by
 9.5 +- 1.1% and v3 by 18 +- 6% there, the same as for the baseline at eta/s = 0.16,
 so with rescattering the joint fit moves to eta/s ~0.33.
+Raising the bulk viscosity peak to (zeta/s)_max = 0.18 (`--freezeout-temperature` sets
+the switching temperature, kept at 0.145 GeV) brings the identified mean pT to STAR
+(pion 0.99-1.03 with the afterburner; chi2 94 -> 11 over pi, K, pbar in five classes,
+`docs/assets/zeta-pt.png`). It lowers v2 and v3 by the same 8%, and with the afterburner
+v2 and v3 are then fitted together at eta/s ~0.29 (chi2 9.1 for 8 points at 0.28). Neither
+zeta/s nor T_sw changes the mass ordering: central kaons stay 12% low.
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
