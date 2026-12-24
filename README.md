@@ -143,7 +143,14 @@ the multiplicity (0.95-1.08 of data in every class) and the measured-range mean 
 but v2 and v3 then need eta/s = 0.58 +- 0.04 (v3 alone 0.51), far above usual values, and
 the v2 centrality shape fails (30-50% stays 14-16% high; chi2 30 for 8 points). The
 rescaled correction itself raises v2 by 11-17% and v3 by 37-62% at |Pi|/P ~0.2-0.3 (CE:
-2-4% and 9-14%), so the bulk delta-f model, not eta/s, dominates the flow here. The mean-pT mass ordering itself
+2-4% and 9-14%), so the bulk delta-f model, not eta/s, dominates the flow here.
+Rechecking the initial state under the same bulk correction (24 variants;
+`docs/results/initial_condition_scan_rescaled_forecast.csv`, `docs/assets/initial-state-recheck.png`),
+the nucleon width matters most. Widening it from 0.45 to 1.0 fm lowers the fitted eta/s to
+0.32 +- 0.04 (chi2 11 for 8 points, 240 events at eta/s 0.28 and 0.40), and the full-range mean pT
+then also matches PHENIX (chi2 4-6 for 15 points). The v2 centrality shape is still off (0-20% low by
+~7%, 40-50% high by ~9%), the 40-50% multiplicity is 14% high, and 1.0 fm exceeds the ~0.7 fm limit from the measured
+Pb-Pb cross section (arXiv:2206.13522); at 0.7 fm the forecast is eta/s ~0.47. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
