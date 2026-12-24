@@ -127,8 +127,23 @@ Raising the bulk viscosity peak to (zeta/s)_max = 0.18 (`--freezeout-temperature
 the switching temperature, kept at 0.145 GeV) brings the identified mean pT to STAR
 (pion 0.99-1.03 with the afterburner; chi2 94 -> 11 over pi, K, pbar in five classes,
 `docs/assets/zeta-pt.png`). It lowers v2 and v3 by the same 8%, and with the afterburner
-v2 and v3 are then fitted together at eta/s ~0.29 (chi2 9.1 for 8 points at 0.28). Neither
-zeta/s nor T_sw changes the mass ordering: central kaons stay 12% low.
+v2 and v3 are then fitted together at eta/s ~0.29 (chi2 9.1 for 8 points at 0.28).
+A mass-ordering check (`docs/assets/mass-ordering.png`,
+`docs/results/mass_ordering_check_eta028_trentop0_k1.csv`) withdraws that fit. At
+(zeta/s)_max = 0.18 the bulk pressure on the switching surface is -50% to -78% of the
+equilibrium pressure, far outside the linear Chapman-Enskog delta-f. That delta-f then
+raises the pbar/pi- ratio by 60-80%, to pbar yields 1.7-2.3 times PHENIX.
+`--bulk-delta-f rescaled` (in `hic.blender_event_pipeline` and `hic.flow_ensemble`) replaces
+it with a positive, Landau-matched momentum rescaling, f = z f_eq(p/lambda) (Pratt-Torrieri
+form), which leaves the species ratios unchanged. With it the mean pT wants
+(zeta/s)_max ~0.05-0.08. At 0.05, with the afterburner, the pi, K and pbar mean pT inside
+the measured pT ranges agree with STAR and PHENIX to 0.97-1.06, but v2 is ~35% higher than
+in the zeta/s = 0.18 fit, so eta/s must be refitted. The mean-pT mass ordering itself
+(0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
+1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
+extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
+weak target for fits. The model antiproton mean pT now counts only antiprotons (it had
+included the charged hyperons, +6-7%).
 
 This is a physically constrained prototype, not a precision event generator.
 It does not include a full 3+1D kinetic
@@ -287,6 +302,7 @@ the marker is removed together with the fix.
 | `python -m hic.calibrate_normalization --parameter energy-scale --observable dnch_deta --target <dNch/deta>` | Tune the global `--energy-scale` (or `--initial-peak-energy`) to a multiplicity target |
 | `python -m hic.flow_ensemble --energy-scale <K> --events-per-class 10` | Centrality-binned ensemble: dNch/deta, identified mean pT, v2{2}, v3{2}, v2{2}(pT), epsilon_n |
 | `python -m hic.flow_ensemble --grid-size 180 --energy-scale 40.58 --eta-over-s 0.16 --zeta-over-s-max 0.1 --initial-shear free-streaming --afterburner` | Viscous ensemble with the hadronic afterburner (paired cascade on/off observables) |
+| `python -m hic.flow_ensemble ... --zeta-over-s-max 0.05 --bulk-delta-f rescaled` | Positive, Landau-matched bulk correction at particlization (default `ce`: linear Chapman-Enskog; `none`) |
 | `python -m hic.plot_flow_ensemble outputs/flow_ensemble.json [--data measured.csv]` | HTML report of an ensemble, optionally with measurements overlaid |
 | `python tools/fetch_measurements.py` | Refresh `data/measurements/auau200.csv` (PHENIX dNch/deta, STAR v2 and identified mean pT) from HEPData |
 | `python tools/make_pdg_reference.py` | Refresh the PDG reference used by the hadron tests (needs `pip install pdg`) |
