@@ -150,7 +150,12 @@ the nucleon width matters most. Widening it from 0.45 to 1.0 fm lowers the fitte
 0.32 +- 0.04 (chi2 11 for 8 points, 240 events at eta/s 0.28 and 0.40), and the full-range mean pT
 then also matches PHENIX (chi2 4-6 for 15 points). The v2 centrality shape is still off (0-20% low by
 ~7%, 40-50% high by ~9%), the 40-50% multiplicity is 14% high, and 1.0 fm exceeds the ~0.7 fm limit from the measured
-Pb-Pb cross section (arXiv:2206.13522); at 0.7 fm the forecast is eta/s ~0.47. The mean-pT mass ordering itself
+Pb-Pb cross section (arXiv:2206.13522); at 0.7 fm the forecast is eta/s ~0.47. Swapping only the bulk
+delta-f on the same hydro (w 1.0 fm; `docs/assets/bulk-delta-f-comparison.png`,
+`docs/results/bulk_delta_f_comparison_width10_zeta005_fit.csv`) moves the fit from 0.34 +- 0.03 (rescaled, chi2 10.5)
+to 0.21 +- 0.01 (linear CE, chi2 4.0, v2 centrality shape within ~4%). The data do not pick one: CE describes the flow
+better, but its pbar/pi- ratio is ~30% (2 sigma) above PHENIX while the rescaled one agrees, and the mean pT inside the
+measured ranges fits both. The 0.13 gap is therefore a model systematic on eta/s. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
