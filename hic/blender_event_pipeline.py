@@ -1078,6 +1078,8 @@ def flow_pair_sums(
 ) -> dict[str, np.ndarray]:
     """Per-event ingredients of v_n{2}, v_n{2}(pT) (scalar product with the reference flow) and spectra.
 
+    ``final_class`` selects the identified hadrons: 0 pi+-, 1 K+-, 2 p and pbar (see identified_species).
+
     Weights must be in multiplicity units (dN per pool entry), so that summing over events weights
     each event by its number of pairs, as in a measurement.
     """
@@ -1385,7 +1387,7 @@ def sample_cooper_frye_particles(
         for k in range(len(CLASS_NAMES))
     ])
 
-    flow = flow_pair_sums(pool_scale * weight, pt, phi, charged, final_class, origin, candidate_count)
+    flow = flow_pair_sums(pool_scale * weight, pt, phi, charged, identified, origin, candidate_count)
 
     if args.particles > 0:
         primary_count = args.particles
