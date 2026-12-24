@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-_TABLE_CACHE: dict[tuple, torch.Tensor] = {}
+_TABLE_CACHE: dict[tuple, tuple[torch.Tensor, torch.Tensor]] = {}
 
 
 @dataclass(frozen=True)
@@ -21,29 +21,25 @@ class EquationOfState:
     table_sound_speed2: tuple[float, ...] = ()
     table_temperature: tuple[float, ...] = ()
 
-    def _table_tensor(self, values: tuple[float, ...], dtype: torch.dtype, device: torch.device) -> torch.Tensor:
+    def _table_tensor(self, values: tuple[float, ...], dtype: torch.dtype, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+        """The table and its interval differences (values[i + 1] - values[i])."""
         # Cache converted tables, keyed by their contents, dtype and device, instead of rebuilding a
         # tensor on every call (this dominated the cost of the table-EoS primitive recovery).
         key = (values, dtype, str(device))
-        tensor = _TABLE_CACHE.get(key)
-        if tensor is None:
+        cached = _TABLE_CACHE.get(key)
+        if cached is None:
             tensor = torch.as_tensor(values, dtype=dtype, device=device)
-            _TABLE_CACHE[key] = tensor
-        return tensor
+            cached = _TABLE_CACHE[key] = (tensor, tensor[1:] - tensor[:-1])
+        return cached
 
     def _interpolate_table(self, energy_density: torch.Tensor, values: tuple[float, ...]) -> torch.Tensor:
-        table_energy = self._table_tensor(self.table_energy, energy_density.dtype, energy_density.device)
-        table_values = self._table_tensor(values, energy_density.dtype, energy_density.device)
-        clipped = torch.clamp(energy_density, min=float(table_energy[0]), max=float(table_energy[-1]))
-        upper = torch.bucketize(clipped.reshape(-1), table_energy)
-        upper = torch.clamp(upper, min=1, max=table_energy.numel() - 1)
-        lower = upper - 1
-        e0 = table_energy[lower]
-        e1 = table_energy[upper]
-        v0 = table_values[lower]
-        v1 = table_values[upper]
-        fraction = (clipped.reshape(-1) - e0) / torch.clamp(e1 - e0, min=1.0e-12)
-        interpolated = v0 + fraction * (v1 - v0)
+        table_energy, energy_steps = self._table_tensor(self.table_energy, energy_density.dtype, energy_density.device)
+        table_values, value_steps = self._table_tensor(values, energy_density.dtype, energy_density.device)
+        clipped = torch.clamp(energy_density, min=float(table_energy[0]), max=float(table_energy[-1])).reshape(-1)
+        lower = torch.clamp(torch.bucketize(clipped, table_energy), min=1, max=table_energy.numel() - 1) - 1
+        # index_select is much faster than table[lower] on the CPU; this runs in every iteration of the primitive recovery.
+        fraction = (clipped - table_energy.index_select(0, lower)) / torch.clamp(energy_steps.index_select(0, lower), min=1.0e-12)
+        interpolated = table_values.index_select(0, lower) + fraction * value_steps.index_select(0, lower)
         return interpolated.reshape_as(energy_density)
 
     def pressure(self, energy_density: torch.Tensor) -> torch.Tensor:
