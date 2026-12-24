@@ -348,7 +348,7 @@ def observables(result: CascadeResult, psi: dict[int, float], rapidity_window: f
     """Midrapidity observables of a cascade result (per physical event, i.e. divided by N_test).
 
     v_n are taken along the participant planes psi[n] (as ``flow_audit``'s v_n_participant_plane), over charged
-    hadrons in the reference pT range; <pT> of charged pi, K and p + pbar; dNch/deta at |eta| < 0.5.
+    hadrons in the reference pT range; <pT> of charged pi, K and p + pbar (hyperons excluded); dNch/deta at |eta| < 0.5.
     """
     states, mass, baryon, strange, charge, *_ = _species_arrays()
     classes = np.asarray([h.display_class for h in states])
@@ -370,8 +370,11 @@ def observables(result: CascadeResult, psi: dict[int, float], rapidity_window: f
     }
     for n, angle in psi.items():
         out[f"v{n}_participant_plane"] = float(np.mean(np.cos(n * (phi[reference] - angle)))) if np.any(reference) else 0.0
+    from hic.blender_event_pipeline import identified_species
+
+    identified = identified_species(result.state)
     for k, name in enumerate(("pion", "kaon", "proton")):
-        chosen = charged & window & (classes[result.state] == k)
+        chosen = window & (identified == k)
         out[f"mean_pt_{name}"] = float(pt[chosen].mean()) if np.any(chosen) else 0.0
         out[f"dn_dy_{name}"] = float(np.count_nonzero(window & (classes[result.state] == k)) / (2.0 * rapidity_window * result.n_test))
     return out

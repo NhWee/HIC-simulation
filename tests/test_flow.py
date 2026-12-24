@@ -277,6 +277,12 @@ def test_extended_runs_pool_into_the_first_events_of_each_class(tmp_path, monkey
     legacy = json.loads(json.dumps(parts["b"]))
     del legacy["settings"]["freezeout_temperature"]  # runs that predate the option used 0.145 GeV
     assert flow_ensemble.merge_runs([parts["a"], legacy])["settings"]["freezeout_temperature"] == 0.145
+    rescaled = json.loads(json.dumps(parts["b"]))
+    rescaled["settings"]["bulk_delta_f"] = "rescaled"
+    with pytest.raises(ValueError, match="bulk_delta_f"):
+        flow_ensemble.merge_runs([parts["a"], rescaled])
+    del legacy["settings"]["bulk_delta_f"]  # runs that predate the option used the linear Chapman-Enskog delta f
+    assert flow_ensemble.merge_runs([parts["a"], legacy])["settings"]["bulk_delta_f"] == "ce"
 
 
 def test_switching_temperature_reaches_the_events(tmp_path, monkeypatch):

@@ -174,7 +174,7 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
              "--initial-shear", args.initial_shear, "--zeta-peak-temperature", str(args.zeta_peak_temperature),
              "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope),
              "--nucleon-width", str(args.nucleon_width), "--tau0", str(args.tau0),
-             "--freezeout-temperature", str(args.freezeout_temperature)]
+             "--freezeout-temperature", str(args.freezeout_temperature), "--bulk-delta-f", args.bulk_delta_f]
     base += initial_condition_options(vars(args))
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
@@ -271,7 +271,7 @@ MERGE_SETTINGS = {
     "candidate_pool": None, "eta_over_s": None, "zeta_over_s_max": None, "eta_over_s_slope": 0.0,
     "initial_shear": None, "zeta_peak_temperature": None, "zeta_width": None, "nucleon_width": 0.45, "tau0": 0.6,
     "fluctuation_k": 0.0, "reduced_thickness_p": None, "afterburner": False, "test_particles": 8,
-    "cross_section_scale": 1.0, "no_annihilation": False, "freezeout_temperature": 0.145,
+    "cross_section_scale": 1.0, "no_annihilation": False, "freezeout_temperature": 0.145, "bulk_delta_f": "ce",
 }
 
 
@@ -420,6 +420,8 @@ def main() -> None:
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
     parser.add_argument("--freezeout-temperature", type=float, default=0.145,
                         help="Particlization (switching) temperature in GeV; the afterburner starts from this surface.")
+    parser.add_argument("--bulk-delta-f", choices=("ce", "rescaled", "none"), default="ce",
+                        help="Bulk correction at particlization (see hic.blender_event_pipeline --bulk-delta-f).")
     parser.add_argument("--afterburner", action="store_true",
                         help="Also run the hadronic cascade (hic.hadronic_cascade) on each surface, with and without collisions.")
     parser.add_argument("--test-particles", type=int, default=8, help="Cascade test particles per hadron.")

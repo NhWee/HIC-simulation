@@ -327,3 +327,58 @@ def test_bulk_delta_f_keeps_landau_matching_and_carries_the_bulk_pressure():
     viscous = bep.sample_cooper_frye_particles(args, surface, np.random.default_rng(1))
     assert viscous.mean_pt_identified[0] < ideal.mean_pt_identified[0] - 0.005
     assert viscous.mean_pt < ideal.mean_pt
+
+
+def test_rescaled_bulk_correction_is_positive_keeps_landau_matching_and_hadron_ratios():
+    """f = z f_eq(p / lambda): the weight z lambda^3 is common to all species, the energy density is unchanged and the
+    pressure shifts by Pi, also for |Pi| / P = 0.6 where the linear delta f is negative over most of momentum space."""
+    from types import SimpleNamespace
+
+    import hic.blender_event_pipeline as bep
+    from hic.hadrons import hadron_table, hrg_thermodynamics, number_densities
+
+    temperature = 0.145
+    thermo = hrg_thermodynamics(temperature)
+    states, names = hadron_table()
+    species = np.asarray([i for i, h in enumerate(states) if h.name != "gamma"])
+    density = number_densities(temperature)[species]
+    rng = np.random.default_rng(3)
+    count = 1_000_000
+    chosen = species[rng.choice(species.size, size=count, p=density / density.sum())]
+    mass = np.asarray([h.mass for h in states])[chosen]
+    q = bep.sample_thermal_magnitudes(mass, temperature, rng)
+    for bulk in (-0.6 * thermo["p"], -0.1 * thermo["p"], 0.2 * thermo["p"]):
+        scale, weight = bep.bulk_rescaling(temperature, np.full(1, bulk))
+        assert weight[0] > 0.0 and (scale[0] < 1.0) == (bulk < 0.0)
+        p = scale[0] * q
+        energy = np.sqrt(p * p + mass * mass)
+        n_total = density.sum()
+        e_mc = weight[0] * n_total * np.mean(energy)
+        p_mc = weight[0] * n_total * np.mean(p * p / (3.0 * energy))
+        assert abs(e_mc / thermo["e"] - 1.0) < 0.005
+        assert abs(p_mc - (thermo["p"] + bulk)) < 0.005 * thermo["p"]
+
+    one = np.ones(1)
+    surface = bep.SurfaceResult(tau=one, x=0 * one, y=0 * one, velocity_x=0 * one, velocity_y=0 * one,
+                                d_sigma_tau=one, d_sigma_x=0 * one, d_sigma_y=0 * one, heating=np.zeros(1, bool))
+    args = SimpleNamespace(freezeout_temperature=temperature, candidate_pool=300000, particles=1, eta_window=0.5,
+                           no_decays=True, bulk_delta_f="rescaled")
+    ideal = bep.sample_cooper_frye_particles(args, surface, np.random.default_rng(1))
+    surface.bulk = np.full(1, -0.3 * thermo["p"])
+    rescaled = bep.sample_cooper_frye_particles(args, surface, np.random.default_rng(1))
+    scale, weight = bep.bulk_rescaling(temperature, surface.bulk)
+    # Same candidates with momenta scaled by lambda: <pT> scales by lambda, yields by z lambda^3, ratios unchanged.
+    assert np.allclose(rescaled.mean_pt_identified, scale[0] * ideal.mean_pt_identified, rtol=1.0e-6)
+    assert np.allclose(rescaled.dn_dy, weight[0] * ideal.dn_dy, rtol=1.0e-6)
+    args.bulk_delta_f = "none"
+    assert np.allclose(bep.sample_cooper_frye_particles(args, surface, np.random.default_rng(1)).mean_pt_identified,
+                       ideal.mean_pt_identified)
+
+
+def test_identified_protons_exclude_hyperons():
+    import hic.blender_event_pipeline as bep
+    from hic.hadrons import hadron_table
+
+    _, names = hadron_table()
+    picked = bep.identified_species([names[n] for n in ("pi+", "pi0", "K-", "K0", "p", "anti-p", "n", "Sigma+", "anti-Xi-", "Lambda")])
+    assert picked.tolist() == [0, -1, 1, -1, 2, 2, -1, -1, -1, -1]

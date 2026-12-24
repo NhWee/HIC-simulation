@@ -1192,6 +1192,60 @@ def bulk_delta_f(temperature: float, bulk: np.ndarray, rest_energy: np.ndarray, 
     return bulk * (a + b * shape)
 
 
+BULK_RESCALING_LAMBDA = np.concatenate((np.linspace(0.02, 1.0, 197), np.linspace(1.005, 2.5, 300)))
+
+
+@lru_cache(maxsize=8)
+def bulk_rescaling_table(temperature: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float]:
+    """Tables for the rescaled (positive-definite) bulk correction f_i = z f_eq,i(E_i(p / lambda)).
+
+    With p = lambda q, f d^3p = z lambda^3 f_eq(q) d^3q: every species keeps its equilibrium momentum shape up to the
+    common scale lambda, and its density scales by the common factor z lambda^3, so hadron ratios are unchanged.
+    Summed over the Boltzmann hadron resonance gas, z lambda^3 = e_eq / I_e(lambda) keeps the energy density (Landau
+    matching) and lambda solves P(lambda) = I_p(lambda) / I_e(lambda) e_eq = P_eq + Pi. Returns the lambda grid,
+    P(lambda) / e_eq, the weight z lambda^3, e_eq and P_eq (GeV/fm^3). This is the momentum-rescaling form of Pratt
+    and Torrieri, PRC 82, 044901 (2010), with Landau matching as in Bernhard's thesis (arXiv:1804.06469) and the
+    "PTB" distribution of McNelis, Everett and Heinz, Comput. Phys. Commun. 258, 107604 (2021).
+    """
+    states, _ = hadron_table()
+    lam = BULK_RESCALING_LAMBDA
+    q = np.linspace(1.0e-6, 30.0 * temperature + 3.0, 3000)
+    i_e = np.zeros(lam.size)
+    i_p = np.zeros(lam.size)
+    for h in states:
+        if h.name == "gamma":
+            continue
+        measure = h.degeneracy / (2.0 * math.pi**2 * HBARC**3) * q**2 * np.exp(-np.sqrt(q**2 + h.mass**2) / temperature)
+        p = lam[:, None] * q[None, :]
+        energy = np.sqrt(p * p + h.mass**2)
+        i_e += np.trapezoid(measure * energy, q, axis=1)
+        i_p += np.trapezoid(measure * p * p / (3.0 * energy), q, axis=1)
+    unit = int(np.argmin(np.abs(lam - 1.0)))
+    e_eq, p_eq = float(i_e[unit]), float(i_p[unit])
+    return lam, i_p / i_e, e_eq / i_e, e_eq, p_eq
+
+
+def bulk_rescaling(temperature: float, bulk: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(lambda, z lambda^3) of the rescaled bulk correction for bulk pressures Pi (GeV/fm^3), see bulk_rescaling_table.
+
+    Pi below the smallest tabulated pressure (P_eq + Pi -> 0, lambda = 0.02) is held at that limit.
+    """
+    lam, ratio, weight, e_eq, p_eq = bulk_rescaling_table(float(temperature))
+    target = (p_eq + np.asarray(bulk, dtype=np.float64)) / e_eq
+    scale = np.interp(target, ratio, lam)
+    return scale, np.interp(scale, lam, weight)
+
+
+def identified_species(state: np.ndarray) -> np.ndarray:
+    """0 for pi+-, 1 for K+-, 2 for p and pbar, -1 otherwise: the identified hadrons of the mean-pT measurements
+    (weakly decaying hyperons are final in the model and are not counted as protons)."""
+    _, names = hadron_table()
+    table = np.full(len(names), -1, dtype=np.int64)
+    for k, members in enumerate((("pi+", "pi-"), ("K+", "K-"), ("p", "anti-p"))):
+        table[[names[m] for m in members]] = k
+    return table[np.asarray(state, dtype=np.int64)]
+
+
 def cooper_frye_pool(
     args: argparse.Namespace,
     surface: SurfaceResult,
@@ -1222,6 +1276,12 @@ def cooper_frye_pool(
     candidate_state = species[rng.choice(species.size, size=candidate_count, replace=True, p=densities / densities.sum())]
     masses = state_mass[candidate_state]
     momentum_magnitude = sample_thermal_magnitudes(masses, args.freezeout_temperature, rng)
+    bulk_mode = getattr(args, "bulk_delta_f", "ce")
+    bulk_active = surface.bulk is not None and bulk_mode != "none" and bool(np.any(surface.bulk != 0.0))
+    bulk_weight = 1.0
+    if bulk_active and bulk_mode == "rescaled":
+        scale, bulk_weight = bulk_rescaling(args.freezeout_temperature, surface.bulk[cell])
+        momentum_magnitude = momentum_magnitude * scale
 
     cosine_theta = rng.uniform(-1.0, 1.0, size=candidate_count)
     sine_theta = np.sqrt(np.maximum(1.0 - cosine_theta * cosine_theta, 0.0))
@@ -1251,12 +1311,12 @@ def cooper_frye_pool(
         + lab_momentum[:, 1] * surface.d_sigma_x[cell]
         + lab_momentum[:, 2] * surface.d_sigma_y[cell]
     )
-    importance = np.maximum(p_dot_sigma, 0.0) / (rest_energy * envelope[cell])
-    if surface.shear_xx is not None or surface.bulk is not None:
+    importance = np.maximum(p_dot_sigma, 0.0) / (rest_energy * envelope[cell]) * bulk_weight
+    if surface.shear_xx is not None or (bulk_active and bulk_mode == "ce"):
         delta_f = np.zeros(candidate_count)
         if surface.shear_xx is not None:
             delta_f += shear_delta_f(args, surface, cell, eta_s, lab_energy, lab_momentum)
-        if surface.bulk is not None and np.any(surface.bulk != 0.0):
+        if bulk_active and bulk_mode == "ce":
             delta_f += bulk_delta_f(args.freezeout_temperature, surface.bulk[cell], rest_energy, masses)
         importance = importance * np.clip(1.0 + delta_f, 0.0, None)
     if float(importance.sum()) <= 0.0:
@@ -1319,8 +1379,9 @@ def sample_cooper_frye_particles(
     norm = max(float(charged_weight.sum()), 1.0e-300)
 
     dn_dy = np.asarray([pool_scale * float(weight[final_class == k].sum()) for k in range(len(CLASS_NAMES))])
+    identified = identified_species(final_state)
     mean_pt_identified = np.asarray([
-        float(np.sum((charged_weight * pt)[final_class == k]) / max(float(charged_weight[final_class == k].sum()), 1.0e-300))
+        float(np.sum((weight * pt)[identified == k]) / max(float(weight[identified == k].sum()), 1.0e-300))
         for k in range(len(CLASS_NAMES))
     ])
 
@@ -1730,6 +1791,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--zeta-over-s-max", type=float, default=0.0,
         help="Peak of the bulk viscosity to entropy ratio, a Lorentzian in T (0: no bulk viscosity).",
+    )
+    parser.add_argument(
+        "--bulk-delta-f", choices=("ce", "rescaled", "none"), default="ce",
+        help="Bulk correction at particlization: ce = linear Chapman-Enskog delta f (clipped at f >= 0; valid for "
+        "|Pi| << P), rescaled = positive momentum rescaling f_eq(p / lambda) with Landau matching (hadron ratios "
+        "unchanged), none = no bulk correction.",
     )
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
