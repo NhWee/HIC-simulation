@@ -135,10 +135,15 @@ equilibrium pressure, far outside the linear Chapman-Enskog delta-f. That delta-
 raises the pbar/pi- ratio by 60-80%, to pbar yields 1.7-2.3 times PHENIX.
 `--bulk-delta-f rescaled` (in `hic.blender_event_pipeline` and `hic.flow_ensemble`) replaces
 it with a positive, Landau-matched momentum rescaling, f = z f_eq(p/lambda) (Pratt-Torrieri
-form), which leaves the species ratios unchanged. With it the mean pT wants
-(zeta/s)_max ~0.05-0.08. At 0.05, with the afterburner, the pi, K and pbar mean pT inside
-the measured pT ranges agree with STAR and PHENIX to 0.97-1.06, but v2 is ~35% higher than
-in the zeta/s = 0.18 fit, so eta/s must be refitted. The mean-pT mass ordering itself
+form), which leaves the species ratios unchanged. With it the mean pT inside PHENIX's
+measured ranges wants (zeta/s)_max ~0.05-0.06. Refitted with 120-event ensembles at
+(zeta/s)_max = 0.05 and eta/s = 0.40 and 0.56 (afterburner;
+`docs/assets/rescaled-refit.png`, `docs/results/flow_ensemble_auau200_eta0{40,56}_zeta005_rescaled_trentop0_k1_afterburner_24ev.csv`),
+the multiplicity (0.95-1.08 of data in every class) and the measured-range mean pT match,
+but v2 and v3 then need eta/s = 0.58 +- 0.04 (v3 alone 0.51), far above usual values, and
+the v2 centrality shape fails (30-50% stays 14-16% high; chi2 30 for 8 points). The
+rescaled correction itself raises v2 by 11-17% and v3 by 37-62% at |Pi|/P ~0.2-0.3 (CE:
+2-4% and 9-14%), so the bulk delta-f model, not eta/s, dominates the flow here. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
