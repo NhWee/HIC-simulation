@@ -13,7 +13,9 @@
 # nucleon_width, inelastic_cross_section, seed, diffusion, radial_expansion,
 # damping, output
 import argparse
+import math
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -81,6 +83,19 @@ def sample_woods_saxon_nucleons(
     return transverse[:, 0], transverse[:, 1]
 
 
+@lru_cache(maxsize=32)
+def gaussian_overlap_opacity(inelastic_cross_section: float, width: float) -> float:
+    """x with 4 pi w^2 int_0^inf (1 - exp(-x e^-u)) du = sigma (u = d^2 / 4 w^2), by bisection in log x."""
+    u = np.linspace(0.0, 60.0, 60001)
+    low, high = math.log(1.0e-6), math.log(1.0e12)
+    for _ in range(80):
+        middle = 0.5 * (low + high)
+        values = -np.expm1(-math.exp(middle) * np.exp(-u))
+        integral = 4.0 * math.pi * width**2 * float(np.sum(0.5 * (values[1:] + values[:-1]))) * (u[1] - u[0])
+        low, high = (middle, high) if integral < inelastic_cross_section else (low, middle)
+    return math.exp(0.5 * (low + high))
+
+
 def tag_glauber_collisions(
     ax: np.ndarray,
     ay: np.ndarray,
@@ -88,11 +103,23 @@ def tag_glauber_collisions(
     by: np.ndarray,
     impact_parameter: float,
     inelastic_cross_section: float,
+    profile_width: float | None = None,
+    rng: np.random.Generator | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    max_distance2 = max(inelastic_cross_section, 1.0e-6) / np.pi
+    """Participants and binary-collision positions.
+
+    By default two nucleons collide when they overlap as black discs, pi d^2 < sigma. With ``profile_width`` w
+    (TRENTo) they collide with probability 1 - exp(-x exp(-d^2 / 4 w^2)), whose integral over d is sigma.
+    """
     dx = ax[:, None] - bx[None, :]
     dy = (ay[:, None] - 0.5 * impact_parameter) - (by[None, :] + 0.5 * impact_parameter)
-    collision_pairs = np.argwhere(dx * dx + dy * dy <= max_distance2)
+    distance2 = dx * dx + dy * dy
+    if profile_width is None:
+        collision_pairs = np.argwhere(distance2 <= max(inelastic_cross_section, 1.0e-6) / np.pi)
+    else:
+        opacity = gaussian_overlap_opacity(inelastic_cross_section, profile_width)
+        probability = -np.expm1(-opacity * np.exp(-distance2 / (4.0 * profile_width**2)))
+        collision_pairs = np.argwhere(rng.random(distance2.shape) < probability)
 
     participant_a = np.zeros(ax.shape[0], dtype=bool)
     participant_b = np.zeros(bx.shape[0], dtype=bool)

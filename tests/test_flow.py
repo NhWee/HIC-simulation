@@ -298,3 +298,32 @@ def test_switching_temperature_reaches_the_events(tmp_path, monkeypatch):
     assert run["settings"]["freezeout_temperature"] == 0.16
     # Hydro stops once the hottest cell has cooled below the switching temperature.
     assert 0.155 < event["final_max_temperature_gev"] < 0.16
+
+
+def test_published_fit_options_reach_the_events_and_the_scan(tmp_path, monkeypatch):
+    """Geometry, eta/s(T), zeta/s(T) and second-order options: same geometry in scan and event, kept in merge settings."""
+    import json
+
+    monkeypatch.setattr("sys.argv", [
+        "flow_ensemble", "--energy-scale", "60", "--classes", "20-40", "--glauber-events", "100", "--grid-size", "40", "--extent", "14",
+        "--candidate-pool", "20000", "--population-events", "10", "--cpu", "--events-per-class", "1", "--initial-shear", "free-streaming",
+        "--nucleon-width", "1.19", "--nucleon-min-distance", "1.375", "--collision-profile", "gaussian", "--reduced-thickness-p", "0.063",
+        "--fluctuation-k", "1", "--tau-initial", "0.05", "--tau0", "1.0", "--eta-over-s", "0.042", "--eta-over-s-slope", "0.38",
+        "--eta-over-s-low-slope", "-0.729", "--eta-kink-temperature", "0.268", "--shear-relaxation", "5.62", "--second-order", "dnmr",
+        "--zeta-over-s-max", "0.127", "--zeta-peak-temperature", "0.12", "--zeta-width", "0.025", "--zeta-skewness", "0.095",
+        "--output", str(tmp_path / "map.json")])
+    flow_ensemble.main()
+    run = json.loads((tmp_path / "map.json").read_text())
+    event = run["classes"][0]["events"][0]
+    assert event["seed"] and run["classes"][0]["summary"]["eps2_2_population_source"] > 0.0
+    settings = run["settings"]
+    options = flow_ensemble.initial_condition_options(settings) + flow_ensemble.pass_through(settings, flow_ensemble.HYDRO_OPTIONS)
+    args = pipeline.parse_args(options)
+    params = pipeline.viscous_parameters(args)
+    assert (args.nucleon_min_distance, args.collision_profile, args.tau_initial) == (1.375, "gaussian", 0.05)
+    assert (params.eta_over_s_low_slope, params.eta_kink_temperature, params.shear_relaxation) == (-0.729, 0.268, 5.62)
+    assert (params.second_order, params.zeta_skewness) == ("dnmr", 0.095)
+    other = json.loads(json.dumps(run))
+    other["settings"]["second_order"] = "basic"
+    with pytest.raises(ValueError, match="second_order"):
+        flow_ensemble.merge_runs([run, other])

@@ -13,11 +13,15 @@ Relaxation equations (D = u^mu d_mu, theta = d_mu u^mu with the Milne term u^tau
     D Pi    = -(Pi + zeta theta) / tau_Pi  - (2/3) Pi theta,           tau_Pi = zeta / (15 (1/3 - cs2)^2 (e + p)),
 
 with sigma^ij = -(d_i u^j + d_j u^i)/2 - (u^i a^j + u^j a^i)/2 + (delta^ij + u^i u^j) theta / 3 and
-a^j = D u^j. Other second-order terms (vorticity couplings, phi_7 pi pi, lambda_piPi ...) are omitted;
-the relaxation is integrated exponentially, so tau_pi << dt is stable. Transport of T^{tau mu} uses the
-Kurganov-Tadmor scheme of hic.ideal_hydro_2d with the viscous stresses reconstructed alongside e and u;
-the viscous fields are advected with the same reconstruction. A regulator caps the stresses relative
-to e + p in dilute regions.
+a^j = D u^j. With second_order = "dnmr" the remaining 14-moment terms (Denicol, Jeon, Gale 2014) are kept:
+
+    D pi^ij += [phi_7 pi_a^<i pi^j>a] / tau_pi - (10/7) pi_a^<i sigma^j>a + (6/5) Pi sigma^ij,   phi_7 = 9 / (70 p),
+    D Pi    += (8/5) (1/3 - cs2) pi_ab sigma^ab;
+
+the default "basic" omits them (vorticity terms are always omitted). The relaxation is integrated
+exponentially, so tau_pi << dt is stable. Transport of T^{tau mu} uses the Kurganov-Tadmor scheme of
+hic.ideal_hydro_2d with the viscous stresses reconstructed alongside e and u; the viscous fields are advected
+with the same reconstruction. A regulator caps the stresses relative to e + p in dilute regions.
 """
 from __future__ import annotations
 
@@ -47,10 +51,17 @@ class ViscousParameters:
     # Temperature dependence above a kink: eta/s(T) = eta_over_s + eta_over_s_slope (T - T_kink) for T > T_kink.
     eta_over_s_slope: float = 0.0  # 1/GeV
     eta_kink_temperature: float = 0.154  # GeV
+    eta_over_s_low_slope: float = 0.0  # 1/GeV: slope below the kink (negative: eta/s rises towards low T); eta/s >= 0
+    zeta_skewness: float = 0.0  # width zeta_width (1 + skewness) above the peak, zeta_width (1 - skewness) below
+    second_order: str = "basic"  # "dnmr" adds the pi pi, pi sigma, Pi sigma and pi:sigma couplings
 
     @property
     def active(self) -> bool:
-        return self.eta_over_s > 0.0 or self.eta_over_s_slope > 0.0 or self.zeta_over_s_max > 0.0
+        return self.has_shear or self.zeta_over_s_max > 0.0
+
+    @property
+    def has_shear(self) -> bool:
+        return self.eta_over_s > 0.0 or self.eta_over_s_slope > 0.0 or self.eta_over_s_low_slope < 0.0
 
 
 @dataclass
@@ -218,13 +229,17 @@ def _milne_source(state: ViscousState, tau: float, dt: float, eos: EquationOfSta
 
 def eta_over_s(params: ViscousParameters, temperature: torch.Tensor) -> torch.Tensor:
     above = torch.clamp(temperature - params.eta_kink_temperature, min=0.0)
-    return params.eta_over_s + params.eta_over_s_slope * above
+    value = params.eta_over_s + params.eta_over_s_slope * above
+    if params.eta_over_s_low_slope:
+        value = value + params.eta_over_s_low_slope * torch.clamp(temperature - params.eta_kink_temperature, max=0.0)
+    return torch.clamp(value, min=0.0)
 
 
 def zeta_over_s(params: ViscousParameters, temperature: torch.Tensor) -> torch.Tensor:
     if params.zeta_over_s_max <= 0.0:
         return torch.zeros_like(temperature)
-    x = (temperature - params.zeta_peak_temperature) / params.zeta_width
+    offset = temperature - params.zeta_peak_temperature
+    x = offset / (params.zeta_width * (1.0 + params.zeta_skewness * torch.sign(offset)))
     return params.zeta_over_s_max / (1.0 + x * x)
 
 
@@ -265,6 +280,31 @@ def projector_terms(shear: torch.Tensor, prim: dict, acceleration: torch.Tensor)
     return -torch.stack((2.0 * ux * cx, ux * cy + uy * cx, 2.0 * uy * cy))
 
 
+def second_order_couplings(shear: torch.Tensor, sigma: torch.Tensor, prim: dict):
+    """pi_a^<i pi^j>a, pi_a^<i sigma^j>a (transverse components) and pi_ab sigma^ab, metric (+,-,-,-).
+
+    pi and sigma are both orthogonal to u and traceless, so their time and eta components follow from the
+    transverse ones; in the local rest frame pi_a^<i B^j>a = -({pi, B}/2 - 1 tr(pi B)/3)^ij.
+    """
+    ux, uy = prim["ux"], prim["uy"]
+
+    def contract(a, b):
+        axx, axy, ayy = a
+        bxx, bxy, byy = b
+        atx, aty, att, aee = shear_time_components(a, prim["vx"], prim["vy"])
+        btx, bty, btt, bee = shear_time_components(b, prim["vx"], prim["vy"])
+        trace = att * btt - 2.0 * (atx * btx + aty * bty) + axx * bxx + 2.0 * axy * bxy + ayy * byy + aee * bee
+        mxx = atx * btx - axx * bxx - axy * bxy
+        myy = aty * bty - axy * bxy - ayy * byy
+        mxy = 0.5 * (atx * bty + aty * btx - axx * bxy - axy * byy - axy * bxx - ayy * bxy)
+        return torch.stack((mxx + (1.0 + ux * ux) * trace / 3.0, mxy + ux * uy * trace / 3.0,
+                            myy + (1.0 + uy * uy) * trace / 3.0)), trace
+
+    pi_pi, _ = contract(shear, shear)
+    pi_sigma, trace_pi_sigma = contract(shear, sigma)
+    return pi_pi, pi_sigma, trace_pi_sigma
+
+
 def _relax(state: ViscousState, params: ViscousParameters, eos: EquationOfState, temperature_of, tau: float, dt: float,
            dx: float, energy_floor: float) -> None:
     prim = state.primitive
@@ -280,13 +320,21 @@ def _relax(state: ViscousState, params: ViscousParameters, eos: EquationOfState,
     ut = prim["ut"]
     # Local proper-time step of the fluid element: d tau_fluid = dt / u^tau.
     step = dt / ut
-    if params.eta_over_s > 0.0 or params.eta_over_s_slope > 0.0:
+    dnmr = params.second_order == "dnmr"
+    if dnmr:
+        pi_pi, pi_sigma, trace_pi_sigma = second_order_couplings(state.shear, sigma, prim)
+        old_bulk = state.bulk
+    if params.has_shear:
         tau_pi = params.shear_relaxation * eta / enthalpy
         target = 2.0 * eta * sigma
+        if dnmr:
+            target = target + 9.0 / 70.0 / torch.clamp(pressure, min=energy_floor) * pi_pi
         decay = torch.exp(-step / torch.clamp(tau_pi, min=1.0e-12))
         relaxed = target + (state.shear - target) * decay
         state.shear = relaxed * torch.exp(-params.shear_theta_coefficient * theta * step)
         state.shear = state.shear + step * projector_terms(state.shear, prim, acceleration)
+        if dnmr:
+            state.shear = state.shear + step * (-(10.0 / 7.0) * pi_sigma + 1.2 * old_bulk * sigma)
     else:
         state.shear = torch.zeros_like(state.shear)
     if params.zeta_over_s_max > 0.0:
@@ -295,6 +343,8 @@ def _relax(state: ViscousState, params: ViscousParameters, eos: EquationOfState,
         target = -zeta * theta
         decay = torch.exp(-step / torch.clamp(tau_bulk, min=1.0e-12))
         state.bulk = (target + (state.bulk - target) * decay) * torch.exp(-(2.0 / 3.0) * theta * step)
+        if dnmr:
+            state.bulk = state.bulk + step * 1.6 * (1.0 / 3.0 - cs2) * trace_pi_sigma
     else:
         state.bulk = torch.zeros_like(state.bulk)
     # Regulator: keep the stresses below regulator * (e + p) (dilute edges, vacuum).

@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from hic.blender_event_pipeline import sample_woods_saxon_3d
-from hic.nuclear_collision_2d import tag_glauber_collisions
+from hic.nuclear_collision_2d import gaussian_overlap_opacity, tag_glauber_collisions
 
 AU_A, AU_RADIUS, AU_SKIN, SIGMA_NN_FM2 = 197, 6.38, 0.535, 4.2  # 42 mb
 
@@ -52,3 +52,38 @@ def test_participants_and_collisions_decrease_with_impact_parameter(seed):
     assert n_part == sorted(n_part, reverse=True)
     assert n_coll == sorted(n_coll, reverse=True)
     assert all(c >= p / 2 for p, c in values if p > 0)  # each participant pair implies >= 1 collision
+
+
+def test_minimum_distance_separates_nucleons_and_keeps_the_radial_density():
+    rng = np.random.default_rng(8)
+    plain = [sample_woods_saxon_3d(AU_A, AU_RADIUS, AU_SKIN, rng) for _ in range(30)]
+    spaced = [sample_woods_saxon_3d(AU_A, AU_RADIUS, AU_SKIN, rng, min_distance=1.375) for _ in range(30)]
+
+    def close_pairs(nucleus):
+        """Radii (the larger of each pair) of the pairs closer than the minimum distance."""
+        d = np.linalg.norm(nucleus[:, None] - nucleus[None], axis=2)
+        i, j = np.triu_indices(AU_A, 1)
+        near = d[i, j] < 1.374
+        radius = np.linalg.norm(nucleus, axis=1)
+        return np.maximum(radius[i[near]], radius[j[near]])
+
+    assert np.mean([close_pairs(n).size for n in plain]) > 100
+    # At a fixed small radius there may be no free direction: only pairs near the centre can stay close.
+    left = np.concatenate([close_pairs(n) for n in spaced])
+    assert left.size <= 0.5 * len(spaced) and (left < 2.0).all()
+    rms = lambda nuclei: np.sqrt(np.mean([np.sum(n**2, axis=1).mean() for n in nuclei]))
+    assert rms(spaced) == pytest.approx(rms(plain), rel=0.01)
+
+
+@pytest.mark.parametrize("width", [0.5, 1.19])
+def test_gaussian_collision_profile_reproduces_the_inelastic_cross_section(width):
+    sigma = 4.2
+    opacity = gaussian_overlap_opacity(sigma, width)
+    b = np.linspace(0.0, 20.0, 200001)
+    probability = 1.0 - np.exp(-opacity * np.exp(-(b**2) / (4.0 * width**2)))
+    assert np.sum(2.0 * np.pi * b * probability) * (b[1] - b[0]) == pytest.approx(sigma, rel=1.0e-4)
+    # One nucleon on many at fixed distance: the hit fraction is the probability.
+    distance, targets = 1.0, 40000
+    zero, others = np.zeros(1), np.full(targets, distance)
+    _, hit, _, _ = tag_glauber_collisions(zero, zero, others, np.zeros(targets), 0.0, sigma, width, np.random.default_rng(1))
+    assert hit.mean() == pytest.approx(np.interp(distance, b, probability), abs=0.01)

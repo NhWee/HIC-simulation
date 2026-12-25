@@ -138,7 +138,9 @@ def sample_woods_saxon_3d(
     radius: float,
     skin_depth: float,
     rng: np.random.Generator,
+    min_distance: float = 0.0,
 ) -> np.ndarray:
+    """Woods-Saxon nucleon positions, recentred. ``min_distance`` > 0 keeps every pair at least that far apart."""
     max_radius = radius + 8.0 * skin_depth
     positions: list[list[float]] = []
     while len(positions) < mass_number:
@@ -149,8 +151,47 @@ def sample_woods_saxon_3d(
         accepted = (radius_values <= max_radius) & (rng.random(batch) < density)
         positions.extend(xyz[accepted].tolist())
     result = np.asarray(positions[:mass_number], dtype=np.float32)
+    if min_distance > 0.0:
+        result = separate_nucleons(result, min_distance, rng)
     result -= np.mean(result, axis=0, keepdims=True)
     return result
+
+
+def separate_nucleons(positions: np.ndarray, min_distance: float, rng: np.random.Generator, tries: int = 1000) -> np.ndarray:
+    """Redraw the direction (not the radius) of nucleons closer than ``min_distance`` to one already placed.
+
+    As in TRENTo, nucleons are placed from the smallest radius outwards, so the radial density is kept; a
+    nucleon that finds no free direction after ``tries`` draws is placed anyway (rare, and only near the centre).
+    """
+    radii = np.sort(np.linalg.norm(positions, axis=1))
+    placed = np.empty((radii.size, 3), dtype=np.float64)
+    batch = 16
+    for index, r in enumerate(radii):
+        for _ in range(-(-tries // batch)):
+            cos_theta = rng.uniform(-1.0, 1.0, batch)
+            phi = rng.uniform(0.0, 2.0 * math.pi, batch)
+            sin_theta = np.sqrt(1.0 - cos_theta * cos_theta)
+            trial = r * np.column_stack((sin_theta * np.cos(phi), sin_theta * np.sin(phi), cos_theta))
+            separation2 = ((trial[:, None, :] - placed[None, :index, :]) ** 2).sum(axis=2)
+            free = np.flatnonzero((separation2 >= min_distance * min_distance).all(axis=1))
+            if free.size:
+                break
+        placed[index] = trial[free[0]] if free.size else trial[0]
+    return placed.astype(np.float32)
+
+
+COLLISION_STREAM = 0xC011  # second seed word of the random numbers that decide Gaussian-profile collisions
+
+
+def sample_glauber_configuration(args: argparse.Namespace, seed: int, impact_parameter: float, rng: np.random.Generator):
+    """Nuclei A, B and their collisions: (A xyz, B xyz, participants of A, of B, collision x, y)."""
+    nuclei = [sample_woods_saxon_3d(args.mass_number, args.radius, args.skin_depth, rng,
+                                    getattr(args, "nucleon_min_distance", 0.0)) for _ in range(2)]
+    gaussian = getattr(args, "collision_profile", "disc") == "gaussian"
+    collisions = tag_glauber_collisions(
+        nuclei[0][:, 0], nuclei[0][:, 1], nuclei[1][:, 0], nuclei[1][:, 1], impact_parameter, args.inelastic_cross_section,
+        args.nucleon_width if gaussian else None, np.random.default_rng([seed, COLLISION_STREAM]) if gaussian else None)
+    return (*nuclei, *collisions)
 
 
 def deposit_gaussians(
@@ -278,16 +319,8 @@ def build_event_geometry(
     yy: torch.Tensor,
     rng: np.random.Generator,
 ) -> EventGeometry:
-    nucleus_a = sample_woods_saxon_3d(args.mass_number, args.radius, args.skin_depth, rng)
-    nucleus_b = sample_woods_saxon_3d(args.mass_number, args.radius, args.skin_depth, rng)
-    participant_a, participant_b, collision_x, collision_y = tag_glauber_collisions(
-        nucleus_a[:, 0],
-        nucleus_a[:, 1],
-        nucleus_b[:, 0],
-        nucleus_b[:, 1],
-        args.impact_parameter,
-        args.inelastic_cross_section,
-    )
+    nucleus_a, nucleus_b, participant_a, participant_b, collision_x, collision_y = sample_glauber_configuration(
+        args, args.seed, args.impact_parameter, rng)
 
     participant_a_x = nucleus_a[participant_a, 0]
     participant_a_y = nucleus_a[participant_a, 1] - 0.5 * args.impact_parameter
@@ -771,6 +804,11 @@ def viscous_parameters(args: argparse.Namespace) -> viscous_hydro.ViscousParamet
         zeta_over_s_max=getattr(args, "zeta_over_s_max", 0.0),
         zeta_peak_temperature=getattr(args, "zeta_peak_temperature", 0.165),
         zeta_width=getattr(args, "zeta_width", 0.03),
+        eta_kink_temperature=getattr(args, "eta_kink_temperature", 0.154),
+        eta_over_s_low_slope=getattr(args, "eta_over_s_low_slope", 0.0),
+        zeta_skewness=getattr(args, "zeta_skewness", 0.0),
+        shear_relaxation=getattr(args, "shear_relaxation", 5.0),
+        second_order=getattr(args, "second_order", "basic"),
     )
 
 
@@ -1741,6 +1779,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--skin-depth", type=float, default=0.535)
     parser.add_argument("--inelastic-cross-section", type=float, default=4.2, help="fm^2")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="fm")
+    parser.add_argument("--nucleon-min-distance", type=float, default=0.0,
+                        help="Minimum distance between the nucleons of a nucleus in fm (TRENTo d_min; 0: none).")
+    parser.add_argument("--collision-profile", choices=("disc", "gaussian"), default="disc",
+                        help="Nucleon-nucleon collisions: black discs, or TRENTo's Gaussian overlap probability.")
     parser.add_argument("--binary-fraction", type=float, default=0.14)
     parser.add_argument(
         "--fluctuation-k",
@@ -1789,7 +1831,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-decays", action="store_true", help="Keep resonances undecayed (diagnostics).")
     parser.add_argument("--eta-over-s", type=float, default=0.0, help="Shear viscosity to entropy ratio (0: ideal fluid).")
     parser.add_argument("--eta-over-s-slope", type=float, default=0.0,
-                        help="d(eta/s)/dT above T = 154 MeV in 1/GeV (eta/s(T) = eta-over-s + slope (T - 0.154)).")
+                        help="d(eta/s)/dT above the kink in 1/GeV (eta/s(T) = eta-over-s + slope (T - T_kink)).")
+    parser.add_argument("--eta-over-s-low-slope", type=float, default=0.0, help="d(eta/s)/dT below the kink in 1/GeV.")
+    parser.add_argument("--eta-kink-temperature", type=float, default=0.154, help="GeV")
+    parser.add_argument("--shear-relaxation", type=float, default=5.0, help="b_pi in T tau_pi = b_pi eta/s.")
+    parser.add_argument("--second-order", choices=("basic", "dnmr"), default="basic",
+                        help="basic: only the pi theta and Pi theta terms; dnmr: also the pi pi, pi sigma, Pi sigma and "
+                        "pi:sigma couplings of the 14-moment approximation.")
     parser.add_argument(
         "--zeta-over-s-max", type=float, default=0.0,
         help="Peak of the bulk viscosity to entropy ratio, a Lorentzian in T (0: no bulk viscosity).",
@@ -1802,6 +1850,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
+    parser.add_argument("--zeta-skewness", type=float, default=0.0,
+                        help="Width zeta-width (1 + skewness) above the peak and (1 - skewness) below.")
     parser.add_argument(
         "--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns",
         help="Viscous stresses at tau0: Navier-Stokes values from the initial flow, zero, or the full "

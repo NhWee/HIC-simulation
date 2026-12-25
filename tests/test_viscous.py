@@ -56,6 +56,107 @@ def test_viscous_bjorken_flow_matches_mis_ode(eta_over_s, initial):
     assert float(prim["e"][2, 2]) > 1.1 * 10.0 * (tau0 / tau1) ** (4.0 / 3.0)
 
 
+def bjorken_dnmr_ode(e0, phi0, bulk0, tau0, tau1, params, cs2, steps=20000):
+    """Bjorken flow with the 14-moment second-order couplings, p = cs2 e, T = T(e) of CONFORMAL (phi = -tau^2 pi^etaeta)."""
+    h = (tau1 - tau0) / steps
+    slack = 1.0 / 3.0 - cs2
+
+    def rate(t, y):
+        e, phi, bulk = y
+        w, temperature = (1.0 + cs2) * e, (e / A_SB) ** 0.25
+        eta, zeta = params.eta_over_s * w / temperature * HBARC, params.zeta_over_s_max * w / temperature * HBARC
+        tau_pi, tau_bulk = params.shear_relaxation * eta / w, zeta / (15.0 * slack**2 * w)
+        dphi = (4.0 * eta / (3.0 * t) - phi + 9.0 / 70.0 / (cs2 * e) * phi**2 / 2.0) / tau_pi \
+            - (4.0 / 3.0 + 10.0 / 21.0) * phi / t + 1.2 * 2.0 / 3.0 * bulk / t
+        dbulk = (-zeta / t - bulk) / tau_bulk - 2.0 / 3.0 * bulk / t + 1.6 * slack * phi / t
+        return np.array((-(w + bulk - phi) / t, dphi, dbulk))
+
+    y, t = np.array((e0, phi0, bulk0)), tau0
+    for _ in range(steps):
+        k1 = rate(t, y)
+        k2 = rate(t + h / 2, y + h / 2 * k1)
+        k3 = rate(t + h / 2, y + h / 2 * k2)
+        k4 = rate(t + h, y + h * k3)
+        y, t = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4), t + h
+    return y
+
+
+def test_second_order_couplings_match_the_bjorken_ode():
+    cs2 = 0.2
+    eos = EquationOfState(kind="conformal", speed_of_sound2=cs2, low_speed_of_sound2=cs2, high_speed_of_sound2=cs2,
+                          transition_energy=1.0, transition_width=1.0)
+    # A very wide bulk peak: zeta/s is constant.
+    params = vh.ViscousParameters(eta_over_s=0.2, zeta_over_s_max=0.1, zeta_width=1.0e6, second_order="dnmr", shear_relaxation=4.0)
+    energy = torch.full((4, 4), 10.0, dtype=torch.float64)
+    assert float(eos.pressure(energy)[0, 0]) == pytest.approx(cs2 * 10.0)
+    zero = torch.zeros_like(energy)
+    tau0, tau1, dt = 0.6, 3.0, 0.0025
+    state = vh.initial_state(energy, zero, zero, eos, params, temperature_of, tau0, 0.2, initial_shear="ns")
+    phi0, bulk0 = float(state.shear[0, 0, 0] + state.shear[2, 0, 0]), float(state.bulk[0, 0])
+    tau = tau0
+    for _ in range(round((tau1 - tau0) / dt)):
+        state = vh.viscous_step(state, tau, dt, 0.2, eos, params, temperature_of)
+        tau += dt
+    prim = vh.recover_primitive(state, eos, 1.0e-12)
+    exact = bjorken_dnmr_ode(10.0, phi0, bulk0, tau0, tau1, params, cs2)
+    got = float(prim["e"][2, 2]), float(state.shear[0, 2, 2] + state.shear[2, 2, 2]), float(state.bulk[2, 2])
+    assert got[0] == pytest.approx(exact[0], rel=2.0e-3)
+    assert got[1:] == pytest.approx(exact[1:], rel=1.0e-2)
+    # The couplings matter here: without them the stresses differ by more than the tolerance.
+    basic = vh.ViscousParameters(eta_over_s=0.2, zeta_over_s_max=0.1, zeta_width=1.0e6, shear_relaxation=4.0)
+    other = vh.initial_state(energy, zero, zero, eos, basic, temperature_of, tau0, 0.2, initial_shear="ns")
+    tau = tau0
+    for _ in range(round((tau1 - tau0) / dt)):
+        other = vh.viscous_step(other, tau, dt, 0.2, eos, basic, temperature_of)
+        tau += dt
+    assert abs(float(other.shear[0, 2, 2] + other.shear[2, 2, 2]) / got[1] - 1.0) > 0.03
+
+
+def test_second_order_couplings_are_covariant():
+    """The transverse components of pi_a^<mu sigma^nu>a agree with the 4x4 definition in a moving fluid."""
+    rng = np.random.default_rng(4)
+    v = np.array((0.5, -0.3))
+    gamma = 1.0 / np.sqrt(1.0 - v @ v)
+    u = gamma * np.array((1.0, *v, 0.0))
+    metric = np.diag((1.0, -1.0, -1.0, -1.0))
+    boost = np.eye(4)
+    boost[0, 0], boost[0, 1:3], boost[1:3, 0] = gamma, gamma * v, gamma * v
+    boost[1:3, 1:3] += (gamma - 1.0) * np.outer(v, v) / (v @ v)
+
+    def tensor():
+        a, b, c = rng.normal(size=3)
+        rest = np.zeros((4, 4))
+        rest[1:, 1:] = [[a, b, 0.0], [b, c, 0.0], [0.0, 0.0, -a - c]]
+        return boost @ rest @ boost.T
+
+    pi, sigma = tensor(), tensor()
+    delta = metric - np.outer(u, u)
+    product = pi.T @ metric @ sigma  # pi_alpha^mu sigma^{nu alpha}
+    trace = np.einsum("ab,cd,ac,bd", pi, sigma, metric, metric)
+    expected = 0.5 * (product + product.T) - delta * trace / 3.0
+    as_field = lambda t: torch.tensor([t[1, 1], t[1, 2], t[2, 2]], dtype=torch.float64).view(3, 1, 1)
+    one = torch.ones((1, 1), dtype=torch.float64)
+    prim = {"vx": v[0] * one, "vy": v[1] * one, "ut": u[0] * one, "ux": u[1] * one, "uy": u[2] * one}
+    _, pi_sigma, trace_pi_sigma = vh.second_order_couplings(as_field(pi), as_field(sigma), prim)
+    assert torch.allclose(pi_sigma, as_field(expected), atol=1.0e-12)
+    assert float(trace_pi_sigma) == pytest.approx(trace)
+    assert expected @ metric @ u == pytest.approx(np.zeros(4), abs=1.0e-12)
+
+
+def test_viscosity_shapes():
+    """Piecewise-linear eta/s(T) and the skewed bulk peak at the CE best fit of arXiv:2011.01430 (Table of MAP values)."""
+    params = vh.ViscousParameters(eta_over_s=0.042, eta_over_s_slope=0.38, eta_over_s_low_slope=-0.729, eta_kink_temperature=0.268,
+                                  zeta_over_s_max=0.127, zeta_peak_temperature=0.12, zeta_width=0.025, zeta_skewness=0.095)
+    t = torch.tensor([0.146, 0.268, 0.300, 0.110], dtype=torch.float64)
+    assert vh.eta_over_s(params, t).tolist() == pytest.approx([0.042 + 0.729 * 0.122, 0.042, 0.042 + 0.38 * 0.032, 0.042 + 0.729 * 0.158])
+    above, below = 0.025 * 1.095, 0.025 * 0.905
+    expected = [0.127 / (1.0 + (d / width) ** 2) for d, width in ((0.026, above), (0.148, above), (0.180, above), (0.010, below))]
+    assert vh.zeta_over_s(params, t).tolist() == pytest.approx(expected)
+    falling = vh.ViscousParameters(eta_over_s=0.05, eta_over_s_slope=-1.0)
+    assert float(vh.eta_over_s(falling, t)[2]) == 0.0  # never negative
+    assert not vh.ViscousParameters().active and vh.ViscousParameters(eta_over_s_low_slope=-0.1).active
+
+
 def linear_mis_solution(x, profile, t, eta_over_w, tau_pi, kind):
     """Exact linearized MIS evolution of a static conformal fluid, mode by mode in Fourier space."""
     k = 2.0 * np.pi * np.fft.fftfreq(x.size, d=x[1] - x[0])

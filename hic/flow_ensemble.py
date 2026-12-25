@@ -35,7 +35,6 @@ from pathlib import Path
 import numpy as np
 
 from hic import blender_event_pipeline as pipeline
-from hic.nuclear_collision_2d import tag_glauber_collisions
 
 DEFAULT_CLASSES = "0-5,10-20,20-30,30-40,40-50"
 
@@ -50,9 +49,23 @@ def parse_classes(text: str) -> list[tuple[float, float]]:
     return classes
 
 
-def initial_condition_options(settings: dict) -> list[str]:
-    """Pipeline options for the source fluctuations and deposition rule of a run (absent in older runs)."""
+# Pass-through pipeline options of the ensemble, with the values of runs that predate them.
+GEOMETRY_OPTIONS = {"nucleon_min_distance": 0.0, "collision_profile": "disc"}
+HYDRO_OPTIONS = {"tau_initial": 0.1, "eta_over_s_low_slope": 0.0, "eta_kink_temperature": 0.154, "shear_relaxation": 5.0,
+                 "second_order": "basic", "zeta_skewness": 0.0}
+
+
+def pass_through(settings: dict, defaults: dict) -> list[str]:
     options = []
+    for key, default in defaults.items():
+        if settings.get(key, default) != default:
+            options.append(f"--{key.replace('_', '-')}={settings[key]}")
+    return options
+
+
+def initial_condition_options(settings: dict) -> list[str]:
+    """Pipeline options for the nucleon configurations, source fluctuations and deposition rule of a run."""
+    options = pass_through(settings, GEOMETRY_OPTIONS)
     if settings.get("fluctuation_k", 0.0):
         options += ["--fluctuation-k", str(settings["fluctuation_k"])]
     if settings.get("reduced_thickness_p") is not None:
@@ -69,11 +82,7 @@ def glauber_scan(event_args: argparse.Namespace, events: int, b_max: float, seed
         configuration_seed += 1
         b = float(b_max * math.sqrt(b_rng.random()))  # p(b) ~ b
         rng = np.random.default_rng(configuration_seed)
-        a = pipeline.sample_woods_saxon_3d(event_args.mass_number, event_args.radius, event_args.skin_depth, rng)
-        c = pipeline.sample_woods_saxon_3d(event_args.mass_number, event_args.radius, event_args.skin_depth, rng)
-        part_a, part_b, collision_x, _ = tag_glauber_collisions(
-            a[:, 0], a[:, 1], c[:, 0], c[:, 1], b, event_args.inelastic_cross_section
-        )
+        a, c, part_a, part_b, collision_x, _ = pipeline.sample_glauber_configuration(event_args, configuration_seed, b, rng)
         n_coll = int(collision_x.size)
         if n_coll == 0:
             continue  # not an inelastic event
@@ -175,7 +184,7 @@ def run_ensemble(args: argparse.Namespace) -> dict[str, object]:
              "--zeta-width", str(args.zeta_width), "--eta-over-s-slope", str(args.eta_over_s_slope),
              "--nucleon-width", str(args.nucleon_width), "--tau0", str(args.tau0),
              "--freezeout-temperature", str(args.freezeout_temperature), "--bulk-delta-f", args.bulk_delta_f]
-    base += initial_condition_options(vars(args))
+    base += initial_condition_options(vars(args)) + pass_through(vars(args), HYDRO_OPTIONS)
     event_args = pipeline.parse_args(base)
     classes = parse_classes(args.classes)
     scan = glauber_scan(event_args, args.glauber_events, args.b_max, args.seed)
@@ -272,6 +281,7 @@ MERGE_SETTINGS = {
     "initial_shear": None, "zeta_peak_temperature": None, "zeta_width": None, "nucleon_width": 0.45, "tau0": 0.6,
     "fluctuation_k": 0.0, "reduced_thickness_p": None, "afterburner": False, "test_particles": 8,
     "cross_section_scale": 1.0, "no_annihilation": False, "freezeout_temperature": 0.145, "bulk_delta_f": "ce",
+    **GEOMETRY_OPTIONS, **HYDRO_OPTIONS,
 }
 
 
@@ -408,9 +418,16 @@ def main() -> None:
     parser.add_argument("--cpu", action="store_true")
     parser.add_argument("--eta-over-s", type=float, default=0.0, help="Shear viscosity (0: ideal fluid).")
     parser.add_argument("--zeta-over-s-max", type=float, default=0.0, help="Peak bulk viscosity (0: none).")
-    parser.add_argument("--eta-over-s-slope", type=float, default=0.0, help="d(eta/s)/dT above 154 MeV (1/GeV).")
+    parser.add_argument("--eta-over-s-slope", type=float, default=0.0, help="d(eta/s)/dT above the kink (1/GeV).")
+    parser.add_argument("--eta-over-s-low-slope", type=float, default=0.0, help="d(eta/s)/dT below the kink (1/GeV).")
+    parser.add_argument("--eta-kink-temperature", type=float, default=0.154, help="GeV")
+    parser.add_argument("--shear-relaxation", type=float, default=5.0, help="b_pi in T tau_pi = b_pi eta/s.")
+    parser.add_argument("--second-order", choices=("basic", "dnmr"), default="basic", help="Second-order couplings kept in the hydro.")
     parser.add_argument("--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="Gaussian width of the deposited nucleons (fm).")
+    parser.add_argument("--nucleon-min-distance", type=float, default=0.0, help="Minimum nucleon separation in a nucleus (fm).")
+    parser.add_argument("--collision-profile", choices=("disc", "gaussian"), default="disc", help="Nucleon-nucleon overlap.")
+    parser.add_argument("--tau-initial", type=float, default=0.1, help="Start of free streaming (fm/c).")
     parser.add_argument("--tau0", type=float, default=0.6, help="End of free streaming / start of hydro (fm/c).")
     parser.add_argument("--fluctuation-k", type=float, default=0.0,
                         help="Gamma shape of per-nucleon source weights (variance 1/k; 0: none). Also enters the centrality ranking.")
@@ -418,6 +435,7 @@ def main() -> None:
                         help="Deposit the TRENTo generalized mean of order p of the participant thicknesses (0: sqrt(T_A T_B)).")
     parser.add_argument("--zeta-peak-temperature", type=float, default=0.165, help="GeV")
     parser.add_argument("--zeta-width", type=float, default=0.03, help="GeV")
+    parser.add_argument("--zeta-skewness", type=float, default=0.0, help="Asymmetry of the bulk peak (positive: wider above).")
     parser.add_argument("--freezeout-temperature", type=float, default=0.145,
                         help="Particlization (switching) temperature in GeV; the afterburner starts from this surface.")
     parser.add_argument("--bulk-delta-f", choices=("ce", "rescaled", "none"), default="ce",
