@@ -158,7 +158,11 @@ better, but its pbar/pi- ratio is ~30% (2 sigma) above PHENIX while the rescaled
 measured ranges fits both. The 0.13 gap is therefore a model systematic on eta/s. Halving the bulk
 viscosity to (zeta/s)_max = 0.025 (`docs/assets/bulk-delta-f-vs-zeta.png`, `docs/results/bulk_delta_f_vs_zeta_width10_fit.csv`)
 shrinks it to 0.04 +- 0.01: eta/s = 0.25 +- 0.01 (CE, chi2 7.2) and 0.29 +- 0.02 (rescaled, chi2 11.7). The price is a harder
-pion spectrum, 12% (CE) and 6% (rescaled) above PHENIX in the measured range, and 18% at zero bulk viscosity. The mean-pT mass ordering itself
+pion spectrum, 12% (CE) and 6% (rescaled) above PHENIX in the measured range, and 18% at zero bulk viscosity. At 0.7 fm,
+about the largest width the Pb-Pb cross section allows, the same setup needs eta/s = 0.38 +- 0.02 (CE, chi2 7.6) or 0.45 +- 0.03
+(rescaled, chi2 17.2), and the pion mean pT rises to 18% (CE, 2.4 sigma) and 10% (rescaled) above PHENIX
+(`docs/assets/nucleon-width-zeta0025.png`, `docs/results/nucleon_width_zeta0025_fit.csv`). The nucleon width (0.13-0.17 for 0.7 -> 1.0 fm)
+is therefore a larger systematic on eta/s than the bulk delta-f, and every fit lies at or above the top of the usual RHIC range (0.08-0.2). The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
