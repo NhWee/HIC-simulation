@@ -155,7 +155,10 @@ delta-f on the same hydro (w 1.0 fm; `docs/assets/bulk-delta-f-comparison.png`,
 `docs/results/bulk_delta_f_comparison_width10_zeta005_fit.csv`) moves the fit from 0.34 +- 0.03 (rescaled, chi2 10.5)
 to 0.21 +- 0.01 (linear CE, chi2 4.0, v2 centrality shape within ~4%). The data do not pick one: CE describes the flow
 better, but its pbar/pi- ratio is ~30% (2 sigma) above PHENIX while the rescaled one agrees, and the mean pT inside the
-measured ranges fits both. The 0.13 gap is therefore a model systematic on eta/s. The mean-pT mass ordering itself
+measured ranges fits both. The 0.13 gap is therefore a model systematic on eta/s. Halving the bulk
+viscosity to (zeta/s)_max = 0.025 (`docs/assets/bulk-delta-f-vs-zeta.png`, `docs/results/bulk_delta_f_vs_zeta_width10_fit.csv`)
+shrinks it to 0.04 +- 0.01: eta/s = 0.25 +- 0.01 (CE, chi2 7.2) and 0.29 +- 0.02 (rescaled, chi2 11.7). The price is a harder
+pion spectrum, 12% (CE) and 6% (rescaled) above PHENIX in the measured range, and 18% at zero bulk viscosity. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
