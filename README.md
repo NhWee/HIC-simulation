@@ -162,7 +162,14 @@ pion spectrum, 12% (CE) and 6% (rescaled) above PHENIX in the measured range, an
 about the largest width the Pb-Pb cross section allows, the same setup needs eta/s = 0.38 +- 0.02 (CE, chi2 7.6) or 0.45 +- 0.03
 (rescaled, chi2 17.2), and the pion mean pT rises to 18% (CE, 2.4 sigma) and 10% (rescaled) above PHENIX
 (`docs/assets/nucleon-width-zeta0025.png`, `docs/results/nucleon_width_zeta0025_fit.csv`). The nucleon width (0.13-0.17 for 0.7 -> 1.0 fm)
-is therefore a larger systematic on eta/s than the bulk delta-f, and every fit lies at or above the top of the usual RHIC range (0.08-0.2). The mean-pT mass ordering itself
+is therefore a larger systematic on eta/s than the bulk delta-f, and every fit lies at or above the top of the usual RHIC range (0.08-0.2).
+To find out why, the most probable parameters of a published fit (JETSCAPE, arXiv:2011.01430) were run in this model
+(`docs/assets/published-fit-test.png`, `docs/results/published_fit_{vn,swaps,eccentricities}.csv`). Its CE set, with eta/s ~0.1,
+reproduces STAR v2 and v3 here without any refit (0.88-1.13 of data, chi2 10.4 for 8 points) and the mean pT, with 14-19% too few
+hadrons. The large eta/s comes from the inputs: the published geometry (nucleon width 1.19 fm, a minimum nucleon distance, Gaussian
+collision profile) has 18% smaller eps2 and lowers the needed eta/s by 0.19 (v2) or 0.11 (v3), and the second-order transport terms this
+model lacks by default lower it by 0.03-0.05. A 1.19 fm nucleon is far above the ~0.7 fm cross-section limit, however. The PTB set
+(width 0.81 fm) overshoots v2 by 9-48%, which is not understood yet. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a

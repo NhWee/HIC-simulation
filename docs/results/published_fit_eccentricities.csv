@@ -1,0 +1,46 @@
+geometry,centrality,eps2_rms,eps2_relative_error,eps3_rms,eps3_relative_error,n_part
+"this model: w 1.0, p 0, no minimum distance, disc collisions",0-5,0.12,0.037,0.1052,0.0362,350.7
+"this model: w 1.0, p 0, no minimum distance, disc collisions",10-20,0.2471,0.0187,0.1402,0.0264,233.7
+"this model: w 1.0, p 0, no minimum distance, disc collisions",20-30,0.3182,0.0174,0.161,0.0302,164.6
+"this model: w 1.0, p 0, no minimum distance, disc collisions",30-40,0.3699,0.0167,0.2025,0.0279,112.7
+"this model: w 1.0, p 0, no minimum distance, disc collisions",40-50,0.4136,0.0164,0.2112,0.0274,74.8
++ minimum distance 1.375 fm,0-5,0.0972,0.0365,0.0904,0.0334,355.0
++ minimum distance 1.375 fm,10-20,0.2326,0.0187,0.1321,0.0281,236.8
++ minimum distance 1.375 fm,20-30,0.3123,0.0157,0.158,0.0296,166.8
++ minimum distance 1.375 fm,30-40,0.3725,0.015,0.1762,0.0295,113.7
++ minimum distance 1.375 fm,40-50,0.4067,0.0164,0.2094,0.0312,76.6
++ Gaussian collision profile,0-5,0.0938,0.0359,0.0884,0.0364,360.5
++ Gaussian collision profile,10-20,0.2321,0.0201,0.1222,0.0289,242.8
++ Gaussian collision profile,20-30,0.3131,0.0152,0.1446,0.0305,169.4
++ Gaussian collision profile,30-40,0.3596,0.0156,0.1749,0.031,113.8
++ Gaussian collision profile,40-50,0.3995,0.0157,0.1897,0.0297,75.1
+previous with w 1.19,0-5,0.0856,0.0351,0.0811,0.0365,361.4
+previous with w 1.19,10-20,0.2125,0.0204,0.1111,0.0299,245.7
+previous with w 1.19,20-30,0.2898,0.0151,0.1235,0.0295,170.5
+previous with w 1.19,30-40,0.3199,0.0156,0.1547,0.0299,114.6
+previous with w 1.19,40-50,0.3588,0.0164,0.1637,0.0315,76.3
+"Gaussian + minimum distance, w 1.0, p 0.063",0-5,0.0919,0.0355,0.0882,0.0366,360.3
+"Gaussian + minimum distance, w 1.0, p 0.063",10-20,0.2244,0.0206,0.1202,0.029,243.0
+"Gaussian + minimum distance, w 1.0, p 0.063",20-30,0.3022,0.0157,0.1426,0.0306,169.2
+"Gaussian + minimum distance, w 1.0, p 0.063",30-40,0.3468,0.0159,0.1716,0.031,113.8
+"Gaussian + minimum distance, w 1.0, p 0.063",40-50,0.386,0.0161,0.1872,0.0294,75.1
+JETSCAPE MAP CE geometry,0-5,0.0835,0.0349,0.0803,0.0367,361.3
+JETSCAPE MAP CE geometry,10-20,0.2021,0.0211,0.1092,0.0298,246.0
+JETSCAPE MAP CE geometry,20-30,0.2768,0.0152,0.1216,0.0295,170.6
+JETSCAPE MAP CE geometry,30-40,0.3065,0.0163,0.1506,0.03,114.5
+JETSCAPE MAP CE geometry,40-50,0.3424,0.017,0.1603,0.0316,76.4
+JETSCAPE MAP PTB geometry,0-5,0.0962,0.0376,0.0955,0.0366,357.8
+JETSCAPE MAP PTB geometry,10-20,0.2344,0.0188,0.137,0.0258,242.0
+JETSCAPE MAP PTB geometry,20-30,0.3172,0.0164,0.1504,0.0283,167.6
+JETSCAPE MAP PTB geometry,30-40,0.3793,0.0148,0.181,0.0269,113.3
+JETSCAPE MAP PTB geometry,40-50,0.4091,0.0157,0.2049,0.0295,76.0
+this model with w 1.19,0-5,0.114,0.0368,0.0974,0.0358,350.3
+this model with w 1.19,10-20,0.2328,0.0187,0.1268,0.0263,233.7
+this model with w 1.19,20-30,0.2976,0.0173,0.1434,0.0305,164.7
+this model with w 1.19,30-40,0.341,0.0169,0.1758,0.0286,112.7
+this model with w 1.19,40-50,0.3758,0.0167,0.1823,0.0284,74.9
+this model + Gaussian collision profile,0-5,0.1127,0.0382,0.0995,0.0343,359.3
+this model + Gaussian collision profile,10-20,0.2386,0.0189,0.1315,0.0267,242.7
+this model + Gaussian collision profile,20-30,0.3168,0.0172,0.1557,0.0284,168.0
+this model + Gaussian collision profile,30-40,0.3633,0.0159,0.1785,0.027,114.3
+this model + Gaussian collision profile,40-50,0.4076,0.0152,0.1917,0.029,76.8

@@ -1,0 +1,33 @@
+parameters,stage,centrality,v2_over_star,v2_over_star_error,v3_over_star,v3_over_star_error
+JETSCAPE MAP CE,hydro,0-20,0.8045,0.0285,0.8556,0.0929
+JETSCAPE MAP CE,hydro,20-30,0.9339,0.0266,0.8414,0.0602
+JETSCAPE MAP CE,hydro,30-40,0.9435,0.0479,0.9428,0.1408
+JETSCAPE MAP CE,hydro,40-50,0.9027,0.043,0.7698,0.0806
+JETSCAPE MAP CE,afterburner,0-20,0.8957,0.033,1.1274,0.1667
+JETSCAPE MAP CE,afterburner,20-30,1.0213,0.0305,0.9328,0.0902
+JETSCAPE MAP CE,afterburner,30-40,1.04,0.0401,1.1219,0.1468
+JETSCAPE MAP CE,afterburner,40-50,1.0128,0.0545,0.8837,0.169
+JETSCAPE MAP PTB,hydro,0-20,1.0256,0.0294,1.1627,0.0461
+JETSCAPE MAP PTB,hydro,20-30,1.1651,0.0285,1.181,0.1034
+JETSCAPE MAP PTB,hydro,30-40,1.2871,0.0408,1.3138,0.1345
+JETSCAPE MAP PTB,hydro,40-50,1.3597,0.0502,1.3927,0.0973
+JETSCAPE MAP PTB,afterburner,0-20,1.092,0.0314,1.1897,0.0855
+JETSCAPE MAP PTB,afterburner,20-30,1.2169,0.0401,1.2087,0.1024
+JETSCAPE MAP PTB,afterburner,30-40,1.3384,0.0377,1.4198,0.1878
+JETSCAPE MAP PTB,afterburner,40-50,1.4811,0.0438,1.3376,0.1422
+this model eta/s 0.20 CE,hydro,0-20,0.9559,0.0264,0.9135,0.0425
+this model eta/s 0.20 CE,hydro,20-30,0.9194,0.0243,0.9256,0.0682
+this model eta/s 0.20 CE,hydro,30-40,0.9945,0.0254,0.9774,0.0841
+this model eta/s 0.20 CE,hydro,40-50,0.9544,0.0239,0.936,0.0765
+this model eta/s 0.20 CE,afterburner,0-20,1.0538,0.0289,1.0603,0.056
+this model eta/s 0.20 CE,afterburner,20-30,0.9748,0.0262,1.2022,0.0935
+this model eta/s 0.20 CE,afterburner,30-40,1.0854,0.028,1.234,0.1155
+this model eta/s 0.20 CE,afterburner,40-50,1.0557,0.0249,1.1651,0.1052
+this model eta/s 0.20 rescaled,hydro,0-20,0.9537,0.0222,1.0,0.0433
+this model eta/s 0.20 rescaled,hydro,20-30,0.9747,0.0249,0.9351,0.0468
+this model eta/s 0.20 rescaled,hydro,30-40,1.0487,0.0243,1.2556,0.084
+this model eta/s 0.20 rescaled,hydro,40-50,1.0406,0.0259,1.1084,0.0692
+this model eta/s 0.20 rescaled,afterburner,0-20,1.0336,0.0269,1.0938,0.0582
+this model eta/s 0.20 rescaled,afterburner,20-30,1.0454,0.0326,1.078,0.0701
+this model eta/s 0.20 rescaled,afterburner,30-40,1.1309,0.0292,1.4723,0.1254
+this model eta/s 0.20 rescaled,afterburner,40-50,1.1542,0.0299,1.337,0.1249

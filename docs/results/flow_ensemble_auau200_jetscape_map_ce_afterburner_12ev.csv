@@ -1,0 +1,6 @@
+centrality_low,centrality_high,events,n_part,dnch_deta,dnch_deta_error,mean_pt_charged_pion_gev,mean_pt_charged_kaon_gev,mean_pt_proton_antiproton_gev,eps2_2,v2_2,v2_2_error,eps3_2,v3_2,v3_2_error,v2_pp,v3_pp,eps2_2_population_source,eps2_2_sample_source,v2_2_geometry_corrected,v2_2_geometry_corrected_error,eps3_2_population_source,eps3_2_sample_source,v3_2_geometry_corrected,v3_2_geometry_corrected_error
+0.0,5.0,,,,,,,,,,,,,,,,,,,,,,,
+10.0,20.0,,,,,,,,,,,,,,,,,,,,,,,
+20.0,30.0,,,,,,,,,,,,,,,,,,,,,,,
+30.0,40.0,,,,,,,,,,,,,,,,,,,,,,,
+40.0,50.0,,,,,,,,,,,,,,,,,,,,,,,
