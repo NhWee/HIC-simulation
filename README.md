@@ -176,7 +176,14 @@ model lacks by default lower it by 0.03-0.05. A 1.19 fm nucleon is far above the
 The nucleon-width systematic shrinks to 0.08-0.09 and the bulk delta-f one to 0.02-0.03. The fits do not get better, though:
 with four times more Glauber events for the class eccentricities, chi2 is 12.5 / 21.0 at 1.0 fm and 18.3 / 38.4 at 0.7 fm (the earlier
 setup, refitted the same way, gives 10.8 / 18.6 and 13.1 / 27.5 instead of the smaller values quoted above). The 0-20% v2 stays 7-13% low and
-the pion mean pT 15-35% above STAR. The mean-pT mass ordering itself
+the pion mean pT 15-35% above STAR. Fitting eta/s and (zeta/s)_max together to the flow and to the mean pT inside PHENIX's measured
+range, with a minimum nucleon distance of 0.9 fm (560 events; `docs/assets/flow-and-mean-pt-fit.png`,
+`docs/results/flow_and_mean_pt_{fit,fit_points,eta_vs_zeta,responses}.csv`), matches both: the pi, K and pbar mean pT come out at
+0.97-1.06 of PHENIX with eta/s = 0.158 +- 0.011 (CE, chi2 12.8 for 11 points) and 0.206 +- 0.009 (rescaled, chi2 16.0) at 1.0 fm, and
+0.230 +- 0.013 (chi2 15.5) and 0.296 +- 0.012 (chi2 21.5) at 0.7 fm. (zeta/s)_max is only loosely fixed, 0.06-0.09 (CE) and 0.02-0.06
+(rescaled). The systematics on eta/s are 0.07-0.09 from the nucleon width and 0.05-0.07 from the bulk delta-f. CE still gives a pbar/pi-
+ratio ~2.3 sigma above PHENIX, and the 0-20% v2 stays 4-10% low
+(1.5-3 sigma; all ensembles so far reuse many of the same events, so this still needs an independent sample). The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a

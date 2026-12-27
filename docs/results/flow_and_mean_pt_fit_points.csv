@@ -1,0 +1,197 @@
+bulk_delta_f,nucleon_width_fm,point,eta_over_s,zeta_over_s_max,observable,class,model_over_data,model_relative_error
+ce,1.0,computed,0.18,0.05,v2{2} / STAR,0-20,0.93,0.023
+ce,1.0,computed,0.18,0.05,v2{2} / STAR,20-30,1.0304,0.02
+ce,1.0,computed,0.18,0.05,v2{2} / STAR,30-40,0.9444,0.0246
+ce,1.0,computed,0.18,0.05,v2{2} / STAR,40-50,0.9431,0.0318
+ce,1.0,computed,0.18,0.05,v3{2} / STAR,0-20,1.0424,0.0516
+ce,1.0,computed,0.18,0.05,v3{2} / STAR,20-30,0.9591,0.0866
+ce,1.0,computed,0.18,0.05,v3{2} / STAR,30-40,0.7956,0.1824
+ce,1.0,computed,0.18,0.05,v3{2} / STAR,40-50,0.6781,0.1091
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",0-5,1.0533,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",10-20,1.0475,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",20-30,1.0436,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",30-40,1.0379,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",40-50,1.0201,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",0-5,1.0,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",10-20,0.9962,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",20-30,0.9951,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",30-40,0.9932,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",40-50,0.9811,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",0-5,1.0191,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",10-20,1.0176,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",20-30,1.0132,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",30-40,1.0225,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",40-50,1.0163,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",0-5,1.0224,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",10-20,1.0212,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",20-30,1.0269,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",30-40,1.028,
+ce,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",40-50,1.0218,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",0-5,1.003,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",10-20,1.0088,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",20-30,1.0043,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",30-40,1.0126,
+ce,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",40-50,1.013,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",0-5,1.0065,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",10-20,1.0088,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",20-30,1.014,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",30-40,1.0242,
+ce,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",40-50,1.0163,
+ce,1.0,best fit,0.158,0.068,v2{2} / STAR,0-20,0.9568,0.023
+ce,1.0,best fit,0.158,0.068,v2{2} / STAR,20-30,1.0611,0.02
+ce,1.0,best fit,0.158,0.068,v2{2} / STAR,30-40,0.971,0.0246
+ce,1.0,best fit,0.158,0.068,v2{2} / STAR,40-50,0.9735,0.0318
+ce,1.0,best fit,0.158,0.068,v3{2} / STAR,0-20,1.1748,0.0516
+ce,1.0,best fit,0.158,0.068,v3{2} / STAR,20-30,1.0809,0.0866
+ce,1.0,best fit,0.158,0.068,v3{2} / STAR,30-40,0.8967,0.1824
+ce,1.0,best fit,0.158,0.068,v3{2} / STAR,40-50,0.7643,0.1091
+ce,1.0,best fit,0.158,0.068,"mean pT of pi-, measured range / PHENIX",mean of 5 classes,1.0021,
+ce,1.0,best fit,0.158,0.068,"mean pT of K-, measured range / PHENIX",mean of 5 classes,0.9675,
+ce,1.0,best fit,0.158,0.068,"mean pT of pbar, measured range / PHENIX",mean of 5 classes,0.9877,
+rescaled,1.0,computed,0.18,0.05,v2{2} / STAR,0-20,0.9555,0.0207
+rescaled,1.0,computed,0.18,0.05,v2{2} / STAR,20-30,1.1068,0.0185
+rescaled,1.0,computed,0.18,0.05,v2{2} / STAR,30-40,1.0743,0.0246
+rescaled,1.0,computed,0.18,0.05,v2{2} / STAR,40-50,1.123,0.0281
+rescaled,1.0,computed,0.18,0.05,v3{2} / STAR,0-20,1.1456,0.05
+rescaled,1.0,computed,0.18,0.05,v3{2} / STAR,20-30,1.0961,0.0914
+rescaled,1.0,computed,0.18,0.05,v3{2} / STAR,30-40,1.0588,0.1198
+rescaled,1.0,computed,0.18,0.05,v3{2} / STAR,40-50,0.8652,0.1206
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",0-5,0.9993,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",10-20,0.9839,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",20-30,0.9696,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",30-40,0.9622,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / PHENIX",40-50,0.9338,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",0-5,0.9661,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",10-20,0.956,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",20-30,0.9484,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",30-40,0.931,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / PHENIX",40-50,0.909,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",0-5,0.9748,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",10-20,0.968,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",20-30,0.9574,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",30-40,0.9529,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / PHENIX",40-50,0.934,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",0-5,1.0136,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",10-20,1.0103,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",20-30,1.0094,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",30-40,1.0098,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pi-, measured range / STAR",40-50,0.9981,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",0-5,1.0041,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",10-20,1.0046,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",20-30,0.9976,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",30-40,1.0047,
+rescaled,1.0,computed,0.18,0.05,"mean pT of K-, measured range / STAR",40-50,1.0012,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",0-5,1.0041,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",10-20,1.0096,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",20-30,1.01,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",30-40,1.0104,
+rescaled,1.0,computed,0.18,0.05,"mean pT of pbar, measured range / STAR",40-50,1.0001,
+rescaled,1.0,best fit,0.206,0.022,v2{2} / STAR,0-20,0.9452,0.0207
+rescaled,1.0,best fit,0.206,0.022,v2{2} / STAR,20-30,1.0634,0.0185
+rescaled,1.0,best fit,0.206,0.022,v2{2} / STAR,30-40,0.9877,0.0246
+rescaled,1.0,best fit,0.206,0.022,v2{2} / STAR,40-50,1.0198,0.0281
+rescaled,1.0,best fit,0.206,0.022,v3{2} / STAR,0-20,0.9672,0.05
+rescaled,1.0,best fit,0.206,0.022,v3{2} / STAR,20-30,0.9254,0.0914
+rescaled,1.0,best fit,0.206,0.022,v3{2} / STAR,30-40,0.8939,0.1198
+rescaled,1.0,best fit,0.206,0.022,v3{2} / STAR,40-50,0.7305,0.1206
+rescaled,1.0,best fit,0.206,0.022,"mean pT of pi-, measured range / PHENIX",mean of 5 classes,1.0625,
+rescaled,1.0,best fit,0.206,0.022,"mean pT of K-, measured range / PHENIX",mean of 5 classes,1.0078,
+rescaled,1.0,best fit,0.206,0.022,"mean pT of pbar, measured range / PHENIX",mean of 5 classes,1.0349,
+ce,0.7,computed,0.27,0.05,v2{2} / STAR,0-20,0.8572,0.035
+ce,0.7,computed,0.27,0.05,v2{2} / STAR,20-30,0.9901,0.034
+ce,0.7,computed,0.27,0.05,v2{2} / STAR,30-40,0.9067,0.0258
+ce,0.7,computed,0.27,0.05,v2{2} / STAR,40-50,0.9886,0.0266
+ce,0.7,computed,0.27,0.05,v3{2} / STAR,0-20,0.74,0.0664
+ce,0.7,computed,0.27,0.05,v3{2} / STAR,20-30,0.8225,0.1342
+ce,0.7,computed,0.27,0.05,v3{2} / STAR,30-40,0.6407,0.1379
+ce,0.7,computed,0.27,0.05,v3{2} / STAR,40-50,0.7785,0.2495
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",0-5,1.0874,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",10-20,1.0918,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",20-30,1.0914,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",30-40,1.0989,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",40-50,1.0956,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",0-5,1.0277,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",10-20,1.0295,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",20-30,1.0256,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",30-40,1.0365,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",40-50,1.0279,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",0-5,1.052,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",10-20,1.0584,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",20-30,1.0662,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",30-40,1.0875,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",40-50,1.0863,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",0-5,1.0273,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",10-20,1.0285,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",20-30,1.0353,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",30-40,1.0408,
+ce,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",40-50,1.0377,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",0-5,1.0058,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",10-20,1.0137,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",20-30,1.0134,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",30-40,1.0241,
+ce,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",40-50,1.0283,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",0-5,1.0141,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",10-20,1.0215,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",20-30,1.0244,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",30-40,1.0367,
+ce,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",40-50,1.0382,
+ce,0.7,best fit,0.23,0.07,v2{2} / STAR,0-20,0.898,0.035
+ce,0.7,best fit,0.23,0.07,v2{2} / STAR,20-30,1.061,0.034
+ce,0.7,best fit,0.23,0.07,v2{2} / STAR,30-40,0.9762,0.0258
+ce,0.7,best fit,0.23,0.07,v2{2} / STAR,40-50,1.0595,0.0266
+ce,0.7,best fit,0.23,0.07,v3{2} / STAR,0-20,0.9878,0.0664
+ce,0.7,best fit,0.23,0.07,v3{2} / STAR,20-30,1.0979,0.1342
+ce,0.7,best fit,0.23,0.07,v3{2} / STAR,30-40,0.8552,0.1379
+ce,0.7,best fit,0.23,0.07,v3{2} / STAR,40-50,1.0392,0.2495
+ce,0.7,best fit,0.23,0.07,"mean pT of pi-, measured range / PHENIX",mean of 5 classes,1.0446,
+ce,0.7,best fit,0.23,0.07,"mean pT of K-, measured range / PHENIX",mean of 5 classes,0.9996,
+ce,0.7,best fit,0.23,0.07,"mean pT of pbar, measured range / PHENIX",mean of 5 classes,1.032,
+rescaled,0.7,computed,0.27,0.05,v2{2} / STAR,0-20,0.9479,0.0264
+rescaled,0.7,computed,0.27,0.05,v2{2} / STAR,20-30,1.1094,0.0283
+rescaled,0.7,computed,0.27,0.05,v2{2} / STAR,30-40,1.0787,0.0195
+rescaled,0.7,computed,0.27,0.05,v2{2} / STAR,40-50,1.1496,0.0225
+rescaled,0.7,computed,0.27,0.05,v3{2} / STAR,0-20,0.9521,0.0583
+rescaled,0.7,computed,0.27,0.05,v3{2} / STAR,20-30,1.2151,0.1257
+rescaled,0.7,computed,0.27,0.05,v3{2} / STAR,30-40,1.0153,0.105
+rescaled,0.7,computed,0.27,0.05,v3{2} / STAR,40-50,1.0153,0.1775
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",0-5,1.0222,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",10-20,1.0137,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",20-30,1.0021,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",30-40,0.9974,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / PHENIX",40-50,0.9814,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",0-5,0.985,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",10-20,0.9809,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",20-30,0.9701,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",30-40,0.9675,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / PHENIX",40-50,0.953,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",0-5,0.9998,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",10-20,1.0034,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",20-30,0.9995,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",30-40,1.0071,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / PHENIX",40-50,0.9884,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",0-5,1.0176,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",10-20,1.017,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",20-30,1.0193,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",30-40,1.0207,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pi-, measured range / STAR",40-50,1.0138,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",0-5,1.0097,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",10-20,1.0144,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",20-30,1.0083,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",30-40,1.0204,
+rescaled,0.7,computed,0.27,0.05,"mean pT of K-, measured range / STAR",40-50,1.0204,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",0-5,1.0155,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",10-20,1.0215,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",20-30,1.0198,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",30-40,1.0347,
+rescaled,0.7,computed,0.27,0.05,"mean pT of pbar, measured range / STAR",40-50,1.0385,
+rescaled,0.7,best fit,0.296,0.036,v2{2} / STAR,0-20,0.9098,0.0264
+rescaled,0.7,best fit,0.296,0.036,v2{2} / STAR,20-30,1.0485,0.0283
+rescaled,0.7,best fit,0.296,0.036,v2{2} / STAR,30-40,1.0134,0.0195
+rescaled,0.7,best fit,0.296,0.036,v2{2} / STAR,40-50,1.0857,0.0225
+rescaled,0.7,best fit,0.296,0.036,v3{2} / STAR,0-20,0.7789,0.0583
+rescaled,0.7,best fit,0.296,0.036,v3{2} / STAR,20-30,0.9941,0.1257
+rescaled,0.7,best fit,0.296,0.036,v3{2} / STAR,30-40,0.8306,0.105
+rescaled,0.7,best fit,0.296,0.036,v3{2} / STAR,40-50,0.8306,0.1775
+rescaled,0.7,best fit,0.296,0.036,"mean pT of pi-, measured range / PHENIX",mean of 5 classes,1.0541,
+rescaled,0.7,best fit,0.296,0.036,"mean pT of K-, measured range / PHENIX",mean of 5 classes,1.0103,
+rescaled,0.7,best fit,0.296,0.036,"mean pT of pbar, measured range / PHENIX",mean of 5 classes,1.0412,

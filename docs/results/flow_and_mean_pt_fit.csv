@@ -1,0 +1,41 @@
+fit,bulk_delta_f,nucleon_width_fm,eta_over_s,eta_err_up,eta_err_down,eta_jackknife,zeta_over_s_max,zeta_err_up,zeta_err_down,zeta_jackknife,chi2_v2,chi2_v3,chi2_mean_pt,chi2_total
+flow (after hadronic rescattering) + mean pT,ce,1.0,0.158,0.012,0.006,0.0115,0.068,0.012,0.024,0.0239,9.9677,2.7305,0.1251,12.8233
+flow (after hadronic rescattering) + mean pT,rescaled,1.0,0.206,0.008,0.008,0.009,0.022,0.006,0.008,0.011,12.1665,2.9721,0.8512,15.9898
+flow (after hadronic rescattering) + mean pT,ce,0.7,0.23,0.008,0.01,0.0127,0.07,0.016,0.014,0.0251,13.6925,1.3037,0.4803,15.4766
+flow (after hadronic rescattering) + mean pT,rescaled,0.7,0.296,0.012,0.012,0.0118,0.036,0.012,0.01,0.0119,17.6145,3.1816,0.7393,21.5355
+hydro-only flow + mean pT,ce,1.0,0.122,0.01,0.006,0.0095,0.06,0.014,0.018,0.0179,14.605,5.5392,0.1059,20.2501
+hydro-only flow + mean pT,rescaled,1.0,0.156,0.006,0.006,0.0071,0.024,0.008,0.006,0.0097,14.5686,2.0293,0.5536,17.1515
+hydro-only flow + mean pT,ce,0.7,0.186,0.008,0.008,0.0135,0.066,0.018,0.014,0.0303,14.2496,7.5243,0.4537,22.2276
+hydro-only flow + mean pT,rescaled,0.7,0.244,0.012,0.008,0.0137,0.036,0.01,0.008,0.0138,20.8202,3.2771,0.6215,24.7188
+half the mean-pT errors,ce,1.0,0.16,0.006,0.006,0.0072,0.064,0.012,0.012,0.0119,9.9696,2.7572,0.3891,13.1159
+half the mean-pT errors,rescaled,1.0,0.208,0.006,0.008,0.0078,0.028,0.006,0.006,0.0047,13.4927,2.7936,1.3682,17.6545
+half the mean-pT errors,ce,0.7,0.226,0.006,0.008,0.0082,0.08,0.012,0.012,0.015,14.3778,1.2325,0.6316,16.2419
+half the mean-pT errors,rescaled,0.7,0.302,0.01,0.01,0.0094,0.044,0.008,0.006,0.0041,19.2957,2.4893,0.6911,22.4761
+rescattering factor varies with eta/s and zeta/s,ce,1.0,0.158,0.01,0.006,0.0076,0.068,0.014,0.022,0.0208,9.9605,2.7579,0.1251,12.8434
+rescattering factor varies with eta/s and zeta/s,rescaled,1.0,0.216,0.008,0.008,0.0109,0.022,0.008,0.006,0.0082,12.1582,3.2236,0.8824,16.2642
+rescattering factor varies with eta/s and zeta/s,ce,0.7,0.236,0.006,0.006,0.0076,0.066,0.012,0.012,0.0183,13.3553,1.4011,0.7027,15.4592
+rescattering factor varies with eta/s and zeta/s,rescaled,0.7,0.3,0.014,0.012,0.0144,0.04,0.01,0.01,0.0109,19.1261,3.6089,0.3901,23.125
+v2 response to zeta/s equal in all classes,ce,1.0,0.16,,,,0.062,,,,,,,13.1391
+v2 response to zeta/s equal in all classes,rescaled,1.0,0.212,,,,0.044,,,,,,,21.7951
+v2 response to zeta/s equal in all classes,ce,0.7,0.23,,,,0.068,,,,,,,16.265
+v2 response to zeta/s equal in all classes,rescaled,0.7,0.31,,,,0.056,,,,,,,22.6517
+linear response to zeta/s,ce,1.0,0.16,,,,0.064,,,,,,,12.8443
+linear response to zeta/s,rescaled,1.0,0.214,,,,0.05,,,,,,,21.855
+linear response to zeta/s,ce,0.7,0.228,,,,0.074,,,,,,,15.4372
+linear response to zeta/s,rescaled,0.7,0.296,,,,0.032,,,,,,,21.3319
+response to zeta/s linear and equal in all classes,ce,1.0,0.162,,,,0.06,,,,,,,13.1075
+response to zeta/s linear and equal in all classes,rescaled,1.0,0.212,,,,0.046,,,,,,,21.8244
+response to zeta/s linear and equal in all classes,ce,0.7,0.23,,,,0.068,,,,,,,16.259
+response to zeta/s linear and equal in all classes,rescaled,0.7,0.31,,,,0.056,,,,,,,22.7121
+flow independent of zeta/s,ce,1.0,0.166,,,,0.064,,,,,,,13.1167
+flow independent of zeta/s,rescaled,1.0,0.214,,,,0.036,,,,,,,21.3066
+flow independent of zeta/s,ce,0.7,0.238,,,,0.092,,,,,,,15.4514
+flow independent of zeta/s,rescaled,0.7,0.306,,,,0.05,,,,,,,22.8078
+v3 rescattering factor averaged over all points,ce,1.0,0.16,,,,0.064,,,,,,,12.7154
+v3 rescattering factor averaged over all points,rescaled,1.0,0.206,,,,0.022,,,,,,,17.0308
+v3 rescattering factor averaged over all points,ce,0.7,0.22,,,,0.082,,,,,,,17.9858
+v3 rescattering factor averaged over all points,rescaled,0.7,0.296,,,,0.036,,,,,,,21.1851
+mean pT alone at the joint-fit eta/s,ce,1.0,0.158,,,,0.062,0.032,0.028,,,,0.0963,
+mean pT alone at the joint-fit eta/s,rescaled,1.0,0.206,,,,0.036,0.018,0.016,,,,0.1057,
+mean pT alone at the joint-fit eta/s,ce,0.7,0.23,,,,0.09,0.036,0.03,,,,0.0628,
+mean pT alone at the joint-fit eta/s,rescaled,0.7,0.296,,,,0.05,0.016,0.016,,,,0.0773,
