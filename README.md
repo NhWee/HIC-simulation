@@ -182,8 +182,13 @@ range, with a minimum nucleon distance of 0.9 fm (560 events; `docs/assets/flow-
 0.97-1.06 of PHENIX with eta/s = 0.158 +- 0.011 (CE, chi2 12.8 for 11 points) and 0.206 +- 0.009 (rescaled, chi2 16.0) at 1.0 fm, and
 0.230 +- 0.013 (chi2 15.5) and 0.296 +- 0.012 (chi2 21.5) at 0.7 fm. (zeta/s)_max is only loosely fixed, 0.06-0.09 (CE) and 0.02-0.06
 (rescaled). The systematics on eta/s are 0.07-0.09 from the nucleon width and 0.05-0.07 from the bulk delta-f. CE still gives a pbar/pi-
-ratio ~2.3 sigma above PHENIX, and the 0-20% v2 stays 4-10% low
-(1.5-3 sigma; all ensembles so far reuse many of the same events, so this still needs an independent sample). The mean-pT mass ordering itself
+ratio ~2.3 sigma above PHENIX, and the 0-20% v2 stays 4-10% low. Those ensembles reuse many of the same events, so both nucleon widths
+were rerun with new seeds (240 independent events, criteria fixed beforehand; `docs/assets/independent-events-check.png`,
+`docs/results/independent_events_{test,vn,fit}.csv`). The 0-20% v2 relative to 20-30% is again low, but by 6% instead of 10% and only at
+2.1 sigma, so the deficit is neither confirmed nor excluded; STAR's own errors, not the number of events, now limit this test. With
+both samples (48 events per class) the fit gives eta/s = 0.154 +- 0.010 (CE, chi2 7.9 for 11 points) and 0.202 +- 0.010 (rescaled,
+chi2 6.7) at 1.0 fm, and 0.226 +- 0.011 (chi2 15.2) and 0.286 +- 0.015 (chi2 29.8, p = 0.0005) at 0.7 fm: the wider nucleon describes the
+data well, and the narrow one with the rescaled delta-f does not. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
