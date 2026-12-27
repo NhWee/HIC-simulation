@@ -169,7 +169,14 @@ reproduces STAR v2 and v3 here without any refit (0.88-1.13 of data, chi2 10.4 f
 hadrons. The large eta/s comes from the inputs: the published geometry (nucleon width 1.19 fm, a minimum nucleon distance, Gaussian
 collision profile) has 18% smaller eps2 and lowers the needed eta/s by 0.19 (v2) or 0.11 (v3), and the second-order transport terms this
 model lacks by default lower it by 0.03-0.05. A 1.19 fm nucleon is far above the ~0.7 fm cross-section limit, however. The PTB set
-(width 0.81 fm) overshoots v2 by 9-48%, which is not understood yet. The mean-pT mass ordering itself
+(width 0.81 fm) overshoots v2 by 9-48%, which is not understood yet. Refitting with those three ingredients switched on
+(`--nucleon-min-distance 1.375 --collision-profile gaussian --second-order dnmr`; `docs/assets/second-order-geometry-refit.png`,
+`docs/results/second_order_geometry_refit_{fit,vn,eta_response,eccentricities}.csv`) lowers eta/s by 35-42%: to 0.155 +- 0.009 (CE) and
+0.181 +- 0.007 (rescaled) at a nucleon width of 1.0 fm, inside the usual RHIC range, and to 0.24 +- 0.01 and 0.26 +- 0.01 at 0.7 fm.
+The nucleon-width systematic shrinks to 0.08-0.09 and the bulk delta-f one to 0.02-0.03. The fits do not get better, though:
+with four times more Glauber events for the class eccentricities, chi2 is 12.5 / 21.0 at 1.0 fm and 18.3 / 38.4 at 0.7 fm (the earlier
+setup, refitted the same way, gives 10.8 / 18.6 and 13.1 / 27.5 instead of the smaller values quoted above). The 0-20% v2 stays 7-13% low and
+the pion mean pT 15-35% above STAR. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a

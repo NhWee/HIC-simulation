@@ -1,0 +1,31 @@
+nucleon_width_fm,geometry,centrality,glauber_events,eps2_rms,eps2_relative_error,eps3_rms,eps3_relative_error
+1.0,"no minimum distance, disc collisions",0-5,600,0.1123,0.0215,0.1074,0.0213
+1.0,"no minimum distance, disc collisions",10-20,900,0.2389,0.0119,0.1457,0.0164
+1.0,"no minimum distance, disc collisions",20-30,900,0.3191,0.0102,0.1676,0.0164
+1.0,"no minimum distance, disc collisions",30-40,900,0.3739,0.0092,0.1859,0.0173
+1.0,"no minimum distance, disc collisions",40-50,900,0.4118,0.0095,0.2148,0.0157
+1.0,"minimum distance 0.9 fm, Gaussian collisions",0-5,600,0.1093,0.0212,0.0982,0.0223
+1.0,"minimum distance 0.9 fm, Gaussian collisions",10-20,900,0.2444,0.0118,0.1323,0.0165
+1.0,"minimum distance 0.9 fm, Gaussian collisions",20-30,900,0.3125,0.01,0.1455,0.0171
+1.0,"minimum distance 0.9 fm, Gaussian collisions",30-40,900,0.3626,0.0092,0.1727,0.0166
+1.0,"minimum distance 0.9 fm, Gaussian collisions",40-50,900,0.4002,0.0095,0.1916,0.017
+1.0,"minimum distance 1.375 fm, Gaussian collisions",0-5,600,0.0999,0.0211,0.085,0.0193
+1.0,"minimum distance 1.375 fm, Gaussian collisions",10-20,900,0.2381,0.0107,0.1239,0.0159
+1.0,"minimum distance 1.375 fm, Gaussian collisions",20-30,900,0.3113,0.0094,0.1384,0.0165
+1.0,"minimum distance 1.375 fm, Gaussian collisions",30-40,900,0.3636,0.0089,0.1646,0.0166
+1.0,"minimum distance 1.375 fm, Gaussian collisions",40-50,900,0.395,0.0094,0.1888,0.0168
+0.7,"no minimum distance, disc collisions",0-5,600,0.1217,0.0218,0.12,0.0211
+0.7,"no minimum distance, disc collisions",10-20,900,0.2592,0.012,0.168,0.0163
+0.7,"no minimum distance, disc collisions",20-30,900,0.3507,0.0103,0.1977,0.0163
+0.7,"no minimum distance, disc collisions",30-40,900,0.4173,0.0091,0.2255,0.017
+0.7,"no minimum distance, disc collisions",40-50,900,0.4683,0.0094,0.2693,0.0153
+0.7,"minimum distance 0.9 fm, Gaussian collisions",0-5,600,0.1191,0.0228,0.1115,0.0222
+0.7,"minimum distance 0.9 fm, Gaussian collisions",10-20,900,0.2631,0.0122,0.1586,0.0162
+0.7,"minimum distance 0.9 fm, Gaussian collisions",20-30,900,0.3493,0.0096,0.182,0.0166
+0.7,"minimum distance 0.9 fm, Gaussian collisions",30-40,900,0.4111,0.0095,0.2157,0.0165
+0.7,"minimum distance 0.9 fm, Gaussian collisions",40-50,900,0.4661,0.0091,0.2496,0.0161
+0.7,"minimum distance 1.375 fm, Gaussian collisions",0-5,600,0.1094,0.0216,0.0967,0.0199
+0.7,"minimum distance 1.375 fm, Gaussian collisions",10-20,900,0.2626,0.0109,0.1472,0.0163
+0.7,"minimum distance 1.375 fm, Gaussian collisions",20-30,900,0.3501,0.009,0.1675,0.0162
+0.7,"minimum distance 1.375 fm, Gaussian collisions",30-40,900,0.4104,0.0091,0.2039,0.0173
+0.7,"minimum distance 1.375 fm, Gaussian collisions",40-50,900,0.4586,0.009,0.2427,0.015

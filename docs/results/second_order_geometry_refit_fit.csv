@@ -1,0 +1,73 @@
+setup,stage,bulk_delta_f,nucleon_width_fm,data,eta_over_s,err_up,err_down,jackknife_error,chi2_min
+refit,hydro_only,ce,1.0,v2,0.12,0.0065,0.0065,0.0057,12.1511
+refit,hydro_only,ce,1.0,v3,0.1085,0.0125,0.0125,0.0096,2.6881
+refit,hydro_only,ce,1.0,v2+v3,0.1175,0.006,0.006,0.0052,15.4536
+refit,hydro_only,rescaled,1.0,v2,0.144,0.0075,0.007,0.0057,18.0076
+refit,hydro_only,rescaled,1.0,v3,0.123,0.0165,0.016,0.0115,0.236
+refit,hydro_only,rescaled,1.0,v2+v3,0.141,0.0065,0.007,0.005,19.557
+refit,hydro_only,ce,0.7,v2,0.205,0.007,0.0065,0.0053,15.6705
+refit,hydro_only,ce,0.7,v3,0.2175,0.0115,0.0115,0.0115,7.8388
+refit,hydro_only,ce,0.7,v2+v3,0.2085,0.0055,0.006,0.0056,24.3224
+refit,hydro_only,rescaled,0.7,v2,0.2285,0.008,0.008,0.007,45.2575
+refit,hydro_only,rescaled,0.7,v3,0.212,0.0145,0.0145,0.0105,1.9101
+refit,hydro_only,rescaled,0.7,v2+v3,0.2245,0.007,0.0065,0.006,48.1342
+refit,afterburner,ce,1.0,v2,0.1595,0.009,0.009,0.0073,10.4273
+refit,afterburner,ce,1.0,v3,0.129,0.022,0.0225,0.0176,0.4427
+refit,afterburner,ce,1.0,v2+v3,0.155,0.008,0.0085,0.0076,12.4602
+refit,afterburner,rescaled,1.0,v2,0.187,0.0075,0.0075,0.0066,16.6318
+refit,afterburner,rescaled,1.0,v3,0.153,0.016,0.016,0.0108,0.7934
+refit,afterburner,rescaled,1.0,v2+v3,0.181,0.007,0.0065,0.006,20.9537
+refit,afterburner,ce,0.7,v2,0.242,0.0095,0.009,0.0076,15.6407
+refit,afterburner,ce,0.7,v3,0.2425,0.019,0.0185,0.5273,2.637
+refit,afterburner,ce,0.7,v2+v3,0.2425,0.008,0.0085,0.0067,18.278
+refit,afterburner,rescaled,0.7,v2,0.2715,0.01,0.0105,0.0088,34.8823
+refit,afterburner,rescaled,0.7,v3,0.24,0.0175,0.0175,0.0116,1.2265
+refit,afterburner,rescaled,0.7,v2+v3,0.2635,0.0085,0.009,0.0069,38.4314
+refit,afterburner_factor_from_main_eta_only,ce,1.0,v2,0.16,0.009,0.009,0.008,12.3618
+refit,afterburner_factor_from_main_eta_only,ce,1.0,v3,0.1195,0.0225,0.023,0.0239,0.5522
+refit,afterburner_factor_from_main_eta_only,ce,1.0,v2+v3,0.154,0.0085,0.0085,0.0076,15.7305
+refit,afterburner_factor_from_main_eta_only,rescaled,1.0,v2,0.1905,0.0075,0.0075,0.0066,16.7973
+refit,afterburner_factor_from_main_eta_only,rescaled,1.0,v3,0.149,0.0165,0.0165,0.0121,2.0675
+refit,afterburner_factor_from_main_eta_only,rescaled,1.0,v2+v3,0.1835,0.0065,0.007,0.0057,23.9128
+refit,afterburner_factor_from_main_eta_only,ce,0.7,v2,0.2415,0.0095,0.009,0.0081,16.5444
+refit,afterburner_factor_from_main_eta_only,ce,0.7,v3,0.226,0.021,0.0195,0.0215,2.6545
+refit,afterburner_factor_from_main_eta_only,ce,0.7,v2+v3,0.239,0.0085,0.0085,0.0077,19.6606
+refit,afterburner_factor_from_main_eta_only,rescaled,0.7,v2,0.2705,0.0105,0.0105,0.0082,36.5456
+refit,afterburner_factor_from_main_eta_only,rescaled,0.7,v3,0.2385,0.018,0.018,0.0128,0.9571
+refit,afterburner_factor_from_main_eta_only,rescaled,0.7,v2+v3,0.2625,0.009,0.009,0.0068,39.8025
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,v2,0.1675,0.009,0.009,0.0074,3.4255
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,v3,0.1405,0.0215,0.0225,0.0148,0.8381
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,v2+v3,0.163,0.0085,0.0085,0.0076,5.5656
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,v2,0.1945,0.0075,0.0075,0.007,6.6381
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,v3,0.1615,0.0155,0.016,0.0113,1.0814
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,v2+v3,0.1885,0.007,0.007,0.0063,11.138
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,v2,0.249,0.0095,0.009,0.0076,9.1799
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,v3,0.2515,0.0195,0.019,0.5087,3.1295
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,v2+v3,0.2495,0.0085,0.008,0.0065,12.3244
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,v2,0.2795,0.0105,0.0105,0.0091,24.648
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,v3,0.2545,0.0175,0.017,0.0117,1.7037
+refit,afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,v2+v3,0.273,0.009,0.009,0.0069,27.8153
+earlier setup,hydro_only,ce,1.0,v2,0.158,0.0115,0.0115,,6.7445
+earlier setup,hydro_only,ce,1.0,v3,0.1795,0.023,0.0225,,0.0346
+earlier setup,hydro_only,ce,1.0,v2+v3,0.1625,0.01,0.01,,7.492
+earlier setup,hydro_only,rescaled,1.0,v2,0.196,0.012,0.012,,16.0351
+earlier setup,hydro_only,rescaled,1.0,v3,0.225,0.023,0.0215,,1.6497
+earlier setup,hydro_only,rescaled,1.0,v2+v3,0.2035,0.01,0.011,,19.036
+earlier setup,hydro_only,ce,0.7,v2,0.268,0.0145,0.0135,,23.1365
+earlier setup,hydro_only,ce,0.7,v3,0.281,0.026,0.0245,,0.2106
+earlier setup,hydro_only,ce,0.7,v2+v3,0.271,0.013,0.0115,,23.5521
+earlier setup,hydro_only,rescaled,0.7,v2,0.335,0.017,0.0175,,28.9466
+earlier setup,hydro_only,rescaled,0.7,v3,0.3385,0.033,0.03,,1.8602
+earlier setup,hydro_only,rescaled,0.7,v2+v3,0.3355,0.015,0.015,,30.8181
+earlier setup,afterburner,ce,1.0,v2,0.2345,0.0145,0.014,,9.7537
+earlier setup,afterburner,ce,1.0,v3,0.262,0.0325,0.029,,0.385
+earlier setup,afterburner,ce,1.0,v2+v3,0.24,0.0125,0.012,,10.8336
+earlier setup,afterburner,rescaled,1.0,v2,0.283,0.016,0.0155,,16.5927
+earlier setup,afterburner,rescaled,1.0,v3,0.2775,0.032,0.0285,,1.9435
+earlier setup,afterburner,rescaled,1.0,v2+v3,0.282,0.014,0.014,,18.5632
+earlier setup,afterburner,ce,0.7,v2,0.376,0.0205,0.021,,12.0751
+earlier setup,afterburner,ce,0.7,v3,0.36,0.052,0.0455,,0.9016
+earlier setup,afterburner,ce,0.7,v2+v3,0.3735,0.019,0.019,,13.0614
+earlier setup,afterburner,rescaled,0.7,v2,0.461,0.0245,0.0245,,25.3535
+earlier setup,afterburner,rescaled,0.7,v3,0.4295,0.0575,0.044,,1.9268
+earlier setup,afterburner,rescaled,0.7,v2+v3,0.456,0.0225,0.022,,27.5426

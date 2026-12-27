@@ -1,0 +1,129 @@
+stage,bulk_delta_f,nucleon_width_fm,eta_over_s,point,centrality,v2_over_star,v2_over_star_error,v3_over_star,v3_over_star_error
+hydro_only,ce,1.0,0.18,computed,0-20,0.8294,0.0168,0.7536,0.0375
+hydro_only,ce,1.0,0.18,computed,20-30,0.9177,0.0159,0.7308,0.044
+hydro_only,ce,1.0,0.18,computed,30-40,0.9076,0.0229,0.6188,0.0432
+hydro_only,ce,1.0,0.18,computed,40-50,0.8419,0.0274,0.5304,0.0462
+hydro_only,ce,1.0,0.1175,best fit,0-20,0.9312,0.0189,1.078,0.0536
+hydro_only,ce,1.0,0.1175,best fit,20-30,1.041,0.0181,1.0453,0.063
+hydro_only,ce,1.0,0.1175,best fit,30-40,1.038,0.0262,0.8852,0.0618
+hydro_only,ce,1.0,0.1175,best fit,40-50,0.9922,0.0322,0.7587,0.0661
+hydro_only,rescaled,1.0,0.18,computed,0-20,0.8639,0.0146,0.8193,0.03
+hydro_only,rescaled,1.0,0.18,computed,20-30,0.9663,0.0177,0.7904,0.0531
+hydro_only,rescaled,1.0,0.18,computed,30-40,0.988,0.0258,0.7696,0.0737
+hydro_only,rescaled,1.0,0.18,computed,40-50,0.9333,0.0236,0.7219,0.0404
+hydro_only,rescaled,1.0,0.141,best fit,0-20,0.9228,0.0156,0.9763,0.0358
+hydro_only,rescaled,1.0,0.141,best fit,20-30,1.0398,0.019,0.9418,0.0633
+hydro_only,rescaled,1.0,0.141,best fit,30-40,1.0624,0.0277,0.9171,0.0879
+hydro_only,rescaled,1.0,0.141,best fit,40-50,1.016,0.0256,0.8602,0.0482
+hydro_only,ce,0.7,0.3,computed,0-20,0.7723,0.0141,0.5717,0.0325
+hydro_only,ce,0.7,0.3,computed,20-30,0.8709,0.0243,0.6296,0.0775
+hydro_only,ce,0.7,0.3,computed,30-40,0.8466,0.0237,0.4857,0.0758
+hydro_only,ce,0.7,0.3,computed,40-50,0.7933,0.0196,0.2799,0.0422
+hydro_only,ce,0.7,0.2085,best fit,0-20,0.9175,0.0167,1.2104,0.0688
+hydro_only,ce,0.7,0.2085,best fit,20-30,1.0461,0.0292,1.3329,0.164
+hydro_only,ce,0.7,0.2085,best fit,30-40,1.047,0.0293,1.0283,0.1605
+hydro_only,ce,0.7,0.2085,best fit,40-50,1.0004,0.0248,0.5925,0.0894
+hydro_only,rescaled,0.7,0.3,computed,0-20,0.7679,0.0151,0.6314,0.0297
+hydro_only,rescaled,0.7,0.3,computed,20-30,0.943,0.0272,0.6258,0.0467
+hydro_only,rescaled,0.7,0.3,computed,30-40,0.9441,0.0233,0.668,0.0751
+hydro_only,rescaled,0.7,0.3,computed,40-50,0.9,0.0217,0.4684,0.0557
+hydro_only,rescaled,0.7,0.2245,best fit,0-20,0.8697,0.0171,0.9556,0.0449
+hydro_only,rescaled,0.7,0.2245,best fit,20-30,1.0784,0.0311,0.9472,0.0707
+hydro_only,rescaled,0.7,0.2245,best fit,30-40,1.0947,0.027,1.011,0.1136
+hydro_only,rescaled,0.7,0.2245,best fit,40-50,1.0479,0.0252,0.709,0.0843
+afterburner,ce,1.0,0.18,computed,0-20,0.8985,0.0218,0.9133,0.0664
+afterburner,ce,1.0,0.18,computed,20-30,1.0046,0.0206,0.8559,0.0744
+afterburner,ce,1.0,0.18,computed,30-40,0.9899,0.0237,0.8055,0.086
+afterburner,ce,1.0,0.18,computed,40-50,0.945,0.0296,0.7615,0.0722
+afterburner,ce,1.0,0.155,best fit,0-20,0.9285,0.0225,1.0034,0.0729
+afterburner,ce,1.0,0.155,best fit,20-30,1.0438,0.0214,0.9403,0.0818
+afterburner,ce,1.0,0.155,best fit,30-40,1.0314,0.0247,0.8849,0.0945
+afterburner,ce,1.0,0.155,best fit,40-50,0.9958,0.0312,0.8366,0.0793
+afterburner,rescaled,1.0,0.18,computed,0-20,0.9193,0.0197,0.9286,0.0388
+afterburner,rescaled,1.0,0.18,computed,20-30,1.0464,0.0181,0.9331,0.087
+afterburner,rescaled,1.0,0.18,computed,30-40,1.0644,0.0316,0.7917,0.0905
+afterburner,rescaled,1.0,0.18,computed,40-50,1.0158,0.0246,0.8796,0.0757
+afterburner,rescaled,1.0,0.181,best fit,0-20,0.9178,0.0197,0.924,0.0386
+afterburner,rescaled,1.0,0.181,best fit,20-30,1.0445,0.018,0.9285,0.0866
+afterburner,rescaled,1.0,0.181,best fit,30-40,1.0624,0.0316,0.7877,0.09
+afterburner,rescaled,1.0,0.181,best fit,40-50,1.0137,0.0246,0.8753,0.0753
+afterburner,ce,0.7,0.3,computed,0-20,0.8419,0.0192,0.6935,0.0793
+afterburner,ce,0.7,0.3,computed,20-30,0.9681,0.0256,0.851,0.1558
+afterburner,ce,0.7,0.3,computed,30-40,0.9362,0.0273,0.7276,0.1496
+afterburner,ce,0.7,0.3,computed,40-50,0.8923,0.0243,0.4834,0.1101
+afterburner,ce,0.7,0.2425,best fit,0-20,0.911,0.0207,0.9968,0.114
+afterburner,ce,0.7,0.2425,best fit,20-30,1.0567,0.0279,1.2232,0.224
+afterburner,ce,0.7,0.2425,best fit,30-40,1.0389,0.0303,1.0459,0.215
+afterburner,ce,0.7,0.2425,best fit,40-50,1.0052,0.0274,0.6948,0.1583
+afterburner,rescaled,0.7,0.3,computed,0-20,0.8328,0.0198,0.757,0.0477
+afterburner,rescaled,0.7,0.3,computed,20-30,1.0167,0.0319,0.7918,0.0543
+afterburner,rescaled,0.7,0.3,computed,30-40,1.0302,0.027,0.772,0.0992
+afterburner,rescaled,0.7,0.3,computed,40-50,0.9744,0.0238,0.5948,0.0937
+afterburner,rescaled,0.7,0.2635,best fit,0-20,0.8744,0.0208,0.8958,0.0564
+afterburner,rescaled,0.7,0.2635,best fit,20-30,1.0735,0.0337,0.937,0.0642
+afterburner,rescaled,0.7,0.2635,best fit,30-40,1.0936,0.0286,0.9135,0.1174
+afterburner,rescaled,0.7,0.2635,best fit,40-50,1.0386,0.0253,0.7038,0.1109
+afterburner_factor_from_main_eta_only,ce,1.0,0.18,computed,0-20,0.8928,0.0207,0.8988,0.0721
+afterburner_factor_from_main_eta_only,ce,1.0,0.18,computed,20-30,1.0046,0.0191,0.8307,0.0684
+afterburner_factor_from_main_eta_only,ce,1.0,0.18,computed,30-40,0.9919,0.0253,0.748,0.0823
+afterburner_factor_from_main_eta_only,ce,1.0,0.18,computed,40-50,0.9564,0.0318,0.7813,0.0854
+afterburner_factor_from_main_eta_only,ce,1.0,0.154,best fit,0-20,0.9238,0.0214,0.9911,0.0795
+afterburner_factor_from_main_eta_only,ce,1.0,0.154,best fit,20-30,1.0454,0.0198,0.9159,0.0754
+afterburner_factor_from_main_eta_only,ce,1.0,0.154,best fit,30-40,1.0351,0.0264,0.8248,0.0908
+afterburner_factor_from_main_eta_only,ce,1.0,0.154,best fit,40-50,1.0099,0.0336,0.8615,0.0942
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.18,computed,0-20,0.9198,0.0207,0.9582,0.0439
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.18,computed,20-30,1.052,0.0182,0.9293,0.0871
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.18,computed,30-40,1.0651,0.03,0.7117,0.0959
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.18,computed,40-50,1.0286,0.0292,0.8996,0.1059
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.1835,best fit,0-20,0.9146,0.0206,0.9416,0.0432
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.1835,best fit,20-30,1.0451,0.0181,0.9133,0.0856
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.1835,best fit,30-40,1.0583,0.0298,0.6994,0.0942
+afterburner_factor_from_main_eta_only,rescaled,1.0,0.1835,best fit,40-50,1.0211,0.0289,0.8841,0.1041
+afterburner_factor_from_main_eta_only,ce,0.7,0.3,computed,0-20,0.8383,0.0195,0.6696,0.0506
+afterburner_factor_from_main_eta_only,ce,0.7,0.3,computed,20-30,0.9712,0.0256,0.7195,0.1328
+afterburner_factor_from_main_eta_only,ce,0.7,0.3,computed,30-40,0.9339,0.0287,1.0733,0.7363
+afterburner_factor_from_main_eta_only,ce,0.7,0.3,computed,40-50,0.8926,0.0244,0.4349,0.0956
+afterburner_factor_from_main_eta_only,ce,0.7,0.239,best fit,0-20,0.9117,0.0212,0.986,0.0745
+afterburner_factor_from_main_eta_only,ce,0.7,0.239,best fit,20-30,1.0659,0.0281,1.0594,0.1955
+afterburner_factor_from_main_eta_only,ce,0.7,0.239,best fit,30-40,1.0433,0.0321,1.5803,1.0842
+afterburner_factor_from_main_eta_only,ce,0.7,0.239,best fit,40-50,1.0129,0.0277,0.6404,0.1408
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.3,computed,0-20,0.821,0.0211,0.7474,0.0442
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.3,computed,20-30,1.0203,0.0312,0.7869,0.0578
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.3,computed,30-40,1.0214,0.0281,0.7545,0.1072
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.3,computed,40-50,0.9813,0.0235,0.5934,0.1238
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.2625,best fit,0-20,0.8632,0.0222,0.8885,0.0525
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.2625,best fit,20-30,1.079,0.033,0.9355,0.0687
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.2625,best fit,30-40,1.0861,0.0298,0.8969,0.1274
+afterburner_factor_from_main_eta_only,rescaled,0.7,0.2625,best fit,40-50,1.0477,0.0251,0.7055,0.1471
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.18,computed,0-20,0.9429,0.0238,1.0061,0.0725
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.18,computed,20-30,1.007,0.0215,0.8899,0.078
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.18,computed,30-40,0.9899,0.024,0.8317,0.089
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.18,computed,40-50,0.9546,0.0305,0.7719,0.0734
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.163,best fit,0-20,0.9643,0.0244,1.073,0.0773
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.163,best fit,20-30,1.0338,0.0221,0.9491,0.0832
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.163,best fit,30-40,1.018,0.0247,0.887,0.0949
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,1.0,0.163,best fit,40-50,0.9892,0.0316,0.8232,0.0783
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.18,computed,0-20,0.9639,0.0215,1.0299,0.0436
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.18,computed,20-30,1.049,0.0191,0.9701,0.0909
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.18,computed,30-40,1.0643,0.0318,0.8175,0.0936
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.18,computed,40-50,1.0261,0.0252,0.8916,0.0769
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.1885,best fit,0-20,0.9506,0.0212,0.9873,0.0418
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.1885,best fit,20-30,1.0324,0.0188,0.93,0.0871
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.1885,best fit,30-40,1.0478,0.0313,0.7837,0.0897
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,1.0,0.1885,best fit,40-50,1.0079,0.0247,0.8547,0.0737
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.3,computed,0-20,0.8702,0.0195,0.7656,0.0883
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.3,computed,20-30,0.9677,0.0258,0.9252,0.1695
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.3,computed,30-40,0.9396,0.0275,0.7583,0.1558
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.3,computed,40-50,0.9006,0.0247,0.4978,0.1134
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.2495,best fit,0-20,0.932,0.0209,1.0495,0.1211
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.2495,best fit,20-30,1.0449,0.0278,1.2683,0.2323
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.2495,best fit,30-40,1.029,0.0301,1.0395,0.2136
+afterburner_estimate_for_minimum_distance_0.9_fm,ce,0.7,0.2495,best fit,40-50,0.9999,0.0274,0.6823,0.1554
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.3,computed,0-20,0.8606,0.0207,0.8319,0.0517
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.3,computed,20-30,1.0164,0.0322,0.8608,0.0593
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.3,computed,30-40,1.034,0.0274,0.8046,0.1034
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.3,computed,40-50,0.9836,0.0239,0.6124,0.0965
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.273,best fit,0-20,0.8918,0.0215,0.9422,0.0585
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.273,best fit,20-30,1.0578,0.0335,0.9749,0.0671
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.273,best fit,30-40,1.0802,0.0286,0.9112,0.1171
+afterburner_estimate_for_minimum_distance_0.9_fm,rescaled,0.7,0.273,best fit,40-50,1.031,0.0251,0.6936,0.1093
