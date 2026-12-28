@@ -209,7 +209,10 @@ with constituents (`docs/assets/constituent-hydro-check.png`, `docs/results/cons
 window closes (chi2 17.6 against a limit of 16.9 with the Chapman-Enskog delta-f), because of v3 rather than rho2. Solving p = 0.20
 directly with 240 new events and hadronic rescattering (`docs/assets/p020-hydro-check.png`, `docs/results/p020_*.csv`), under limits fixed beforehand, gives a multiplicity shape within 8%
 and rho2 within 2 sigma of STAR even with multiplicity smearing and rescattering (0.09-0.10, still 25-37% low), but the flow and mean-pT fit misses its limit (chi2 21.7 / 17.8 against 16.9,
-statistical error 6), mainly because v2 is 7% low in 0-20% and 5-7% high in 20-30%. The mean-pT mass ordering itself
+statistical error 6), mainly because v2 is 7% low in 0-20% and 5-7% high in 20-30%. Deciding collisions between
+constituents instead of nucleons (initial-state estimate, `docs/assets/constituent-collisions.png`, `docs/results/constituent_collisions_*.csv`; the rule of arXiv:1808.02106, not yet an option
+of `hic/`) brings the multiplicity shape within 9% already at p = 0 while the flow fit still passes, but rho2 stays 2.9 sigma low with the rescaled delta-f once multiplicity smearing and
+rescattering are included. Letting only the constituents that were hit deposit matter makes the multiplicity worse. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
