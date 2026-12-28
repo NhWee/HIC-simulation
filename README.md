@@ -194,7 +194,10 @@ eps2 by 8-9% in 0-5% but the 0-20% to 20-30% ratio by only 1.3-1.8 +- 0.6%, whic
 main cause. Fitting the nucleon width too (Glauber eccentricities at 0.5-1.2 fm, hydro response interpolated between 0.7 and 1.0 fm;
 `docs/assets/nucleon-width-fit.png`, `docs/results/nucleon_width_fit_*.csv`) gives a lower limit of about 1 fm in this model (0.97 fm with
 the Chapman-Enskog delta-f, 1.03 fm with the rescaled one, delta chi2 = 4). That contradicts the measured Pb-Pb cross section, which wants less than
-0.7 fm, so the wide nucleon may stand in for something the model lacks. The mean-pT mass ordering itself
+0.7 fm, so the wide nucleon may stand in for something the model lacks. The v2^2-mean pT correlation rho2, which was not fitted, confirms this
+(`docs/assets/v2-meanpt-correlation.png`, `docs/results/v2_meanpt_correlation_*.csv`): against STAR's 0.135 +- 0.008 in 10-50% the model gives
+0.11 at a width of 0.5 fm, 0.06-0.09 at 0.7 fm and 0.05-0.07 at 1.0 fm, so widths of 1 fm and more are excluded by about 4 sigma and no single width
+describes flow, mean pT and rho2 together. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
