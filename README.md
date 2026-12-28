@@ -203,7 +203,10 @@ describes flow, mean pT and rho2 together. Constituents inside a 1.0 fm nucleon 
 `docs/results/nucleon_constituents_*.csv`) keep the flow fit and raise rho2 to 0.08-0.13, but the only configuration that passes both misses the
 centrality dependence of the multiplicity by 19%; they also move the fitted eta/s to 0.19-0.31, so eta/s depends on the assumed nucleon structure. Raising the reduced-thickness parameter p to 0.3
 (`docs/assets/reduced-thickness-p.png`, `docs/results/reduced_thickness_p_*.csv`) repairs the multiplicity but overshoots v3 by 13-50%; a window near p = 0.25,
-found only afterwards, passes all three narrowly and disappears once multiplicity smearing or rescattering is included. The mean-pT mass ordering itself
+found only afterwards, passes all three narrowly and disappears once multiplicity smearing or rescattering is included. Solving 216 events again in hydro
+with constituents (`docs/assets/constituent-hydro-check.png`, `docs/results/constituent_hydro_check_*.csv`) supports the estimate for v2 (within 3%) and rho2
+(within its 0.04 sensitivity), but v3 responds 6-12% more strongly and the mean pT rises only half as much as estimated. With these measured values the p = 0.25
+window closes (chi2 17.6 against a limit of 16.9 with the Chapman-Enskog delta-f), because of v3 rather than rho2. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a

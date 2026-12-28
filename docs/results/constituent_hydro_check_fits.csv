@@ -1,0 +1,15 @@
+constituents,constituent_width_fm,weight_fluctuates_per,p,inputs,corrections_measured_at_p,bulk_delta_f,chi2,chi2_v2,chi2_v3,chi2_pt,eta_over_s,zeta_over_s_max,rho2_10_50,error,sigma,largest_multiplicity_deviation
+3,0.3,nucleon,0.0,measured_response_and_pt,0.25,ce,5.8772,4.2793,0.7096,0.8883,0.218,0.084,0.1325,0.021,-0.0906,0.1336
+3,0.3,nucleon,0.0,measured_response_and_pt,0.25,rescaled,5.6549,3.2052,1.8572,0.5926,0.304,0.078,0.1146,0.0228,-0.8247,0.1343
+3,0.3,nucleon,0.2,measured_response_and_pt,0.25,ce,10.5038,5.1041,3.5358,1.8638,0.182,0.054,0.1357,0.0211,0.0545,0.0878
+3,0.3,nucleon,0.2,measured_response_and_pt,0.25,rescaled,5.8811,2.9322,1.3123,1.6367,0.218,0.03,0.1179,0.0229,-0.6872,0.0885
+3,0.3,nucleon,0.25,estimate,,ce,14.013,6.4821,6.908,0.6229,0.152,0.04,0.1007,0.0175,-1.7715,0.0897
+3,0.3,nucleon,0.25,measured_response,0.25,ce,15.694,6.3408,8.645,0.7082,0.166,0.04,0.1406,0.0212,0.2711,0.0693
+3,0.3,nucleon,0.25,measured_response_and_pt,0.25,ce,17.6415,6.5583,8.8001,2.2831,0.164,0.044,0.1406,0.0212,0.2711,0.0693
+3,0.3,nucleon,0.25,estimate,,rescaled,6.8284,2.6166,3.7799,0.4319,0.176,0.026,0.12,0.0157,-0.8289,0.0897
+3,0.3,nucleon,0.25,measured_response,0.25,rescaled,8.4387,3.0581,4.9366,0.444,0.184,0.026,0.1228,0.023,-0.4832,0.07
+3,0.3,nucleon,0.25,measured_response_and_pt,0.25,rescaled,9.784,3.0208,5.2206,1.5426,0.184,0.028,0.1228,0.023,-0.4832,0.07
+3,0.3,nucleon,0.3,measured_response_and_pt,0.25,ce,31.1744,9.0263,20.0462,2.1019,0.142,0.04,0.1473,0.0212,0.5673,0.0507
+3,0.3,nucleon,0.3,measured_response_and_pt,0.25,rescaled,19.4619,4.1688,14.0323,1.2608,0.152,0.028,0.1295,0.023,-0.2066,0.0514
+3,0.3,constituent,0.15,measured_response_and_pt,0.25,ce,8.4153,3.408,2.8869,2.1205,0.206,0.072,0.1538,0.0215,0.8438,0.1365
+3,0.3,constituent,0.15,measured_response_and_pt,0.25,rescaled,4.4761,2.7861,1.0831,0.6069,0.284,0.08,0.1359,0.0232,0.0586,0.1371
