@@ -51,7 +51,8 @@ def parse_classes(text: str) -> list[tuple[float, float]]:
 
 # Pass-through pipeline options of the ensemble, with the values of runs that predate them.
 GEOMETRY_OPTIONS = {"nucleon_min_distance": 0.0, "collision_profile": "disc", "radius": 6.38, "skin_depth": 0.535,
-                    "nucleus_beta2": 0.0, "nucleus_gamma": 0.0, "nucleus_beta4": 0.0}
+                    "nucleus_beta2": 0.0, "nucleus_gamma": 0.0, "nucleus_beta4": 0.0, "nucleon_constituents": 0,
+                    "constituent_width": 0.3}
 HYDRO_OPTIONS = {"tau_initial": 0.1, "eta_over_s_low_slope": 0.0, "eta_kink_temperature": 0.154, "shear_relaxation": 5.0,
                  "second_order": "basic", "zeta_skewness": 0.0}
 
@@ -88,13 +89,8 @@ def glauber_scan(event_args: argparse.Namespace, events: int, b_max: float, seed
         if n_coll == 0:
             continue  # not an inelastic event
         n_part = int(part_a.sum() + part_b.sum())
-        fluctuations = pipeline.fluctuation_weights(configuration_seed, event_args.mass_number, n_coll,
-                                                    getattr(event_args, "fluctuation_k", 0.0))
-        weights = None if fluctuations is None else (
-            fluctuations.nucleus_a[part_a], fluctuations.nucleus_b[part_b], fluctuations.collisions)
-        # Participant positions as build_event_geometry places them (nucleus A at -b/2, B at +b/2).
-        participants_a = (a[part_a, 0], a[part_a, 1] - 0.5 * b)
-        participants_b = (c[part_b, 0], c[part_b, 1] + 0.5 * b)
+        participants_a, participants_b, weights = pipeline.participant_deposits(
+            event_args, configuration_seed, b, a, c, part_a, part_b, n_coll)
         records.append({
             "seed": configuration_seed,
             "impact_parameter": b,
@@ -426,6 +422,9 @@ def main() -> None:
     parser.add_argument("--second-order", choices=("basic", "dnmr"), default="basic", help="Second-order couplings kept in the hydro.")
     parser.add_argument("--initial-shear", choices=("ns", "zero", "free-streaming"), default="ns")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="Gaussian width of the deposited nucleons (fm).")
+    parser.add_argument("--nucleon-constituents", type=int, default=0,
+                        help="Gaussian constituents inside each nucleon (0: smooth); --nucleon-width stays the width of the whole nucleon.")
+    parser.add_argument("--constituent-width", type=float, default=0.3, help="Width of a constituent (fm).")
     parser.add_argument("--nucleon-min-distance", type=float, default=0.0, help="Minimum nucleon separation in a nucleus (fm).")
     parser.add_argument("--collision-profile", choices=("disc", "gaussian"), default="disc", help="Nucleon-nucleon overlap.")
     parser.add_argument("--radius", type=float, default=6.38, help="Woods-Saxon half-density radius (fm).")

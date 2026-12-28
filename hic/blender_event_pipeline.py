@@ -316,6 +316,58 @@ def fluctuation_weights(seed: int, mass_number: int, n_coll: int, shape: float) 
                               rng.gamma(shape, scale, n_coll))
 
 
+CONSTITUENT_STREAM = 0xC057  # second seed word of the constituent positions, independent of everything above
+
+
+def participant_width(args: argparse.Namespace) -> float:
+    """Gaussian width of what a participant deposits: the constituent's with --nucleon-constituents, else the nucleon's."""
+    return args.constituent_width if getattr(args, "nucleon_constituents", 0) else args.nucleon_width
+
+
+def split_into_constituents(
+    points: tuple[np.ndarray, np.ndarray], weights: np.ndarray | None, offsets: np.ndarray
+) -> tuple[tuple[np.ndarray, np.ndarray], np.ndarray]:
+    """Replace each participant by its constituents, displaced by ``offsets`` [nucleon, constituent, xy], with equal shares of its weight."""
+    count = offsets.shape[1]
+    shares = np.ones(offsets.shape[0]) if weights is None else np.asarray(weights, dtype=np.float64)
+    positions = np.stack(points, axis=-1)[:, None, :] + offsets
+    return (positions[..., 0].ravel(), positions[..., 1].ravel()), np.repeat(shares / count, count)
+
+
+def participant_deposits(
+    args: argparse.Namespace,
+    seed: int,
+    impact_parameter: float,
+    nucleus_a: np.ndarray,
+    nucleus_b: np.ndarray,
+    participant_a: np.ndarray,
+    participant_b: np.ndarray,
+    n_coll: int,
+):
+    """Positions of the deposits of A and of B and their weights (A, B, collisions; None without any).
+
+    The event and the centrality scan both use it, so the scan ranks the source that the event deposits.
+    Nucleus A sits at -b/2 and B at +b/2 along y. With --nucleon-constituents n, every participant is split into n
+    Gaussians of width v whose centres scatter around the nucleon with width sqrt(w^2 - v^2): the mean nucleon keeps
+    its Gaussian profile of width w, and collisions are still decided between whole nucleons.
+    """
+    points_a = (nucleus_a[participant_a, 0], nucleus_a[participant_a, 1] - 0.5 * impact_parameter)
+    points_b = (nucleus_b[participant_b, 0], nucleus_b[participant_b, 1] + 0.5 * impact_parameter)
+    fluctuations = fluctuation_weights(seed, args.mass_number, n_coll, getattr(args, "fluctuation_k", 0.0))
+    weights = None if fluctuations is None else (
+        fluctuations.nucleus_a[participant_a], fluctuations.nucleus_b[participant_b], fluctuations.collisions)
+    count = getattr(args, "nucleon_constituents", 0)
+    if not count:
+        return points_a, points_b, weights
+    # Drawn for every nucleon, so that they do not depend on which nucleons collide.
+    scatter = math.sqrt(args.nucleon_width**2 - args.constituent_width**2)
+    offsets = scatter * np.random.default_rng([seed, CONSTITUENT_STREAM]).standard_normal((2, args.mass_number, count, 2))
+    weight_a, weight_b, weight_coll = weights if weights is not None else (None, None, np.ones(n_coll))
+    points_a, weight_a = split_into_constituents(points_a, weight_a, offsets[0][participant_a])
+    points_b, weight_b = split_into_constituents(points_b, weight_b, offsets[1][participant_b])
+    return points_a, points_b, (weight_a, weight_b, weight_coll)
+
+
 def generalized_mean(thickness_a, thickness_b, p: float):
     """TRENTo reduced thickness ((T_A^p + T_B^p) / 2)^(1/p); p = 0 is the geometric mean sqrt(T_A T_B)."""
     if p == 0.0:
@@ -337,11 +389,12 @@ def deposit_source(
     Without --reduced-thickness-p it is the two-component mix
         0.5 (1 - alpha) (T_A + T_B) + alpha T_coll,
     with T the sum of unit Gaussians of width w; with it, the participant thicknesses are combined by the
-    generalized mean of order p, and the binary collisions do not enter.
+    generalized mean of order p, and the binary collisions do not enter. With --nucleon-constituents the
+    participants are given as their constituents (see ``participant_deposits``) and deposit with that width.
     """
     weight_a, weight_b, weight_coll = weights if weights is not None else (None, None, None)
-    thickness_a = deposit_gaussians(xx, yy, participants_a[0], participants_a[1], args.nucleon_width, weight_a)
-    thickness_b = deposit_gaussians(xx, yy, participants_b[0], participants_b[1], args.nucleon_width, weight_b)
+    thickness_a = deposit_gaussians(xx, yy, participants_a[0], participants_a[1], participant_width(args), weight_a)
+    thickness_b = deposit_gaussians(xx, yy, participants_b[0], participants_b[1], participant_width(args), weight_b)
     p = getattr(args, "reduced_thickness_p", None)
     if p is not None:
         return generalized_mean(thickness_a.clamp_min(0.0), thickness_b.clamp_min(0.0), p)
@@ -370,8 +423,10 @@ def source_integral(
         if weights is None:
             return 0.5 * (1.0 - alpha) * (participants_a[0].size + participants_b[0].size) + alpha * n_coll
         return 0.5 * (1.0 - alpha) * float(weights[0].sum() + weights[1].sum()) + alpha * float(weights[2].sum())
+    width = participant_width(args)
+    spacing = min(spacing, 0.6 * width)  # narrow constituents need a finer grid
     axis = np.arange(-extent, extent + 0.5 * spacing, spacing)
-    sigma2 = max(args.nucleon_width**2, 1.0e-8)
+    sigma2 = max(width**2, 1.0e-8)
 
     def thickness(points, weight):
         gx = np.exp(-((axis[None, :] - np.asarray(points[0], dtype=float)[:, None]) ** 2) / (2.0 * sigma2))
@@ -394,16 +449,9 @@ def build_event_geometry(
     nucleus_a, nucleus_b, participant_a, participant_b, collision_x, collision_y = sample_glauber_configuration(
         args, args.seed, args.impact_parameter, rng)
 
-    participant_a_x = nucleus_a[participant_a, 0]
-    participant_a_y = nucleus_a[participant_a, 1] - 0.5 * args.impact_parameter
-    participant_b_x = nucleus_b[participant_b, 0]
-    participant_b_y = nucleus_b[participant_b, 1] + 0.5 * args.impact_parameter
-
-    fluctuations = fluctuation_weights(args.seed, args.mass_number, int(collision_x.size), getattr(args, "fluctuation_k", 0.0))
-    weights = None if fluctuations is None else (
-        fluctuations.nucleus_a[participant_a], fluctuations.nucleus_b[participant_b], fluctuations.collisions)
-    source = deposit_source(xx, yy, (participant_a_x, participant_a_y), (participant_b_x, participant_b_y),
-                            (collision_x, collision_y), weights, args)
+    participants_a, participants_b, weights = participant_deposits(
+        args, args.seed, args.impact_parameter, nucleus_a, nucleus_b, participant_a, participant_b, int(collision_x.size))
+    source = deposit_source(xx, yy, participants_a, participants_b, (collision_x, collision_y), weights, args)
     source_max = float(torch.max(source).detach().cpu())
     if source_max <= 0.0:
         raise RuntimeError("The sampled Glauber event has no binary collisions. Change the seed or impact parameter.")
@@ -1855,6 +1903,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--nucleus-beta4", type=float, default=0.0, help="Hexadecapole deformation of the Woods-Saxon surface.")
     parser.add_argument("--inelastic-cross-section", type=float, default=4.2, help="fm^2")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="fm")
+    parser.add_argument("--nucleon-constituents", type=int, default=0,
+                        help="Gaussian constituents inside each nucleon (0: smooth nucleon); --nucleon-width stays the width of the whole.")
+    parser.add_argument("--constituent-width", type=float, default=0.3, help="Width of a constituent in fm, below --nucleon-width.")
     parser.add_argument("--nucleon-min-distance", type=float, default=0.0,
                         help="Minimum distance between the nucleons of a nucleus in fm (TRENTo d_min; 0: none).")
     parser.add_argument("--collision-profile", choices=("disc", "gaussian"), default="disc",
@@ -1979,6 +2030,9 @@ def validate_args(args: argparse.Namespace) -> None:
         raise SystemExit("tau-initial must be positive and smaller than tau0")
     if getattr(args, "fluctuation_k", 0.0) < 0.0:
         raise SystemExit("fluctuation-k must be positive (or 0 for no fluctuations)")
+    constituents = getattr(args, "nucleon_constituents", 0)
+    if constituents < 0 or (constituents and not 0.0 < args.constituent_width < args.nucleon_width):
+        raise SystemExit("nucleon-constituents must not be negative, and constituent-width must lie between 0 and nucleon-width")
     if args.preeq_snapshots < 2 or args.preeq_angles < 8:
         raise SystemExit("pre-equilibrium requires at least 2 snapshots and 8 angular streams")
 

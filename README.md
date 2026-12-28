@@ -114,7 +114,9 @@ as bad or slightly worse (1.46-1.50). A 0.8 fm nucleon lowers v3/v2 and the slop
 eta/s scan suggests that lowering eta/s to restore v2 brings both back.
 `--reduced-thickness-p` deposits the TRENTo generalized mean of the participant
 thicknesses (p = 0: sqrt(T_A T_B)) and `--fluctuation-k` adds Gamma(k) weights per
-nucleon; centrality then follows the integral of the fluctuating source. At eta/s = 0.16,
+nucleon; centrality then follows the integral of the fluctuating source.
+`--nucleon-constituents n --constituent-width v` splits every participant into n Gaussians of
+width v without changing the mean nucleon (`--nucleon-width`) or the collisions. At eta/s = 0.16,
 p = 0 with k = 1 raises v2 by 17-27% and gives v3/v2 1.32 +- 0.05 and a slope of
 1.11 +- 0.05. Combined with the eta/s scan (assuming the two factorise), v2 and v3 then
 prefer the same eta/s, ~0.27 for hydro alone, where the baseline left them 5 sigma apart.

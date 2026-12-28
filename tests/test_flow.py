@@ -116,7 +116,10 @@ def test_reduced_thickness_of_order_one_is_the_wounded_nucleon_source():
 
 
 @pytest.mark.parametrize("options", [["--fluctuation-k", "1"], ["--reduced-thickness-p", "0"],
-                                     ["--reduced-thickness-p", "0", "--fluctuation-k", "1"]])
+                                     ["--reduced-thickness-p", "0", "--fluctuation-k", "1"],
+                                     ["--reduced-thickness-p", "0.25", "--fluctuation-k", "1", "--nucleon-width", "1.0",
+                                      "--nucleon-constituents", "3", "--constituent-width", "0.4"],
+                                     ["--nucleon-width", "0.8", "--nucleon-constituents", "2", "--fluctuation-k", "2"]])
 def test_centrality_follows_the_integral_of_the_fluctuating_source(options):
     """The scan must rank events by the source the hydro event actually deposits."""
     import torch
@@ -133,6 +136,41 @@ def test_centrality_follows_the_integral_of_the_fluctuating_source(options):
         geometry = pipeline.build_event_geometry(args, xx, yy, np.random.default_rng(args.seed))
         assert geometry.n_part == record["n_part"]
         assert float(geometry.source.sum()) * dx * dx == pytest.approx(record["source_proxy"], rel=0.01)
+
+
+def test_constituents_keep_the_mean_nucleon_and_its_weight():
+    """n constituents of width v scattered by sqrt(w^2 - v^2): same nucleon weight, same mean profile of width w."""
+    args = pipeline.parse_args(["--mass-number", "20000", "--fluctuation-k", "1", "--nucleon-width", "1.0",
+                                "--nucleon-constituents", "3", "--constituent-width", "0.4"])
+    nucleus = np.zeros((20000, 3))
+    everyone = np.ones(20000, dtype=bool)
+    (x, y), points_b, (weight_a, weight_b, _) = pipeline.participant_deposits(args, 5, 4.0, nucleus, nucleus, everyone, everyone, 1)
+    assert x.size == weight_a.size == 60000 and pipeline.participant_width(args) == 0.4
+    nucleon_weights = pipeline.fluctuation_weights(5, 20000, 1, 1.0)
+    assert np.allclose(weight_a.reshape(-1, 3).sum(axis=1), nucleon_weights.nucleus_a)
+    assert np.allclose(weight_b.reshape(-1, 3).sum(axis=1), nucleon_weights.nucleus_b)
+    assert (x.mean(), y.mean(), points_b[1].mean()) == pytest.approx((0.0, -2.0, 2.0), abs=0.02)
+    assert (x.var() + 0.4**2, y.var() + 0.4**2) == pytest.approx((1.0, 1.0), rel=0.02)
+    assert not np.allclose(x, points_b[0])  # the two nuclei have their own constituents
+
+
+def test_constituents_change_the_deposit_and_not_the_collisions():
+    import torch
+
+    common = ["--cpu", "--energy-scale", "40", "--seed", "19", "--impact-parameter", "7", "--nucleon-width", "0.9",
+              "--collision-profile", "gaussian", "--reduced-thickness-p", "0", "--fluctuation-k", "1"]
+    xx, yy, _ = pipeline.make_grid(150, 14.0, torch.device("cpu"))
+    smooth, lumpy, nearly_smooth = (
+        pipeline.build_event_geometry(pipeline.parse_args(common + extra), xx, yy, np.random.default_rng(19))
+        for extra in ([], ["--nucleon-constituents", "3"], ["--nucleon-constituents", "3", "--constituent-width", "0.89999"]))
+    assert np.array_equal(smooth.collision_centers, lumpy.collision_centers) and smooth.n_part == lumpy.n_part
+    assert float((lumpy.source - smooth.source).abs().max()) > 0.1 * float(smooth.source.max())
+    assert torch.allclose(nearly_smooth.source, smooth.source, atol=0.01 * float(smooth.source.max()))
+
+
+def test_constituents_wider_than_the_nucleon_are_rejected():
+    with pytest.raises(SystemExit, match="constituent-width"):
+        pipeline.validate_args(pipeline.parse_args(["--nucleon-width", "0.5", "--nucleon-constituents", "3", "--constituent-width", "0.5"]))
 
 
 def test_jackknife_of_a_ratio_of_sums():
@@ -308,7 +346,7 @@ def test_published_fit_options_reach_the_events_and_the_scan(tmp_path, monkeypat
         "flow_ensemble", "--energy-scale", "60", "--classes", "20-40", "--glauber-events", "100", "--grid-size", "40", "--extent", "14",
         "--candidate-pool", "20000", "--population-events", "10", "--cpu", "--events-per-class", "1", "--initial-shear", "free-streaming",
         "--nucleon-width", "1.19", "--nucleon-min-distance", "1.375", "--collision-profile", "gaussian", "--reduced-thickness-p", "0.063",
-        "--fluctuation-k", "1", "--tau-initial", "0.05", "--tau0", "1.0", "--eta-over-s", "0.042", "--eta-over-s-slope", "0.38",
+        "--nucleon-constituents", "4", "--constituent-width", "0.5", "--fluctuation-k", "1", "--tau-initial", "0.05", "--tau0", "1.0", "--eta-over-s", "0.042", "--eta-over-s-slope", "0.38",
         "--eta-over-s-low-slope", "-0.729", "--eta-kink-temperature", "0.268", "--shear-relaxation", "5.62", "--second-order", "dnmr",
         "--zeta-over-s-max", "0.127", "--zeta-peak-temperature", "0.12", "--zeta-width", "0.025", "--zeta-skewness", "0.095",
         "--output", str(tmp_path / "map.json")])
@@ -321,6 +359,7 @@ def test_published_fit_options_reach_the_events_and_the_scan(tmp_path, monkeypat
     args = pipeline.parse_args(options)
     params = pipeline.viscous_parameters(args)
     assert (args.nucleon_min_distance, args.collision_profile, args.tau_initial) == (1.375, "gaussian", 0.05)
+    assert (args.nucleon_constituents, args.constituent_width) == (4, 0.5)
     assert (params.eta_over_s_low_slope, params.eta_kink_temperature, params.shear_relaxation) == (-0.729, 0.268, 5.62)
     assert (params.second_order, params.zeta_skewness) == ("dnmr", 0.095)
     other = json.loads(json.dumps(run))
