@@ -191,7 +191,10 @@ chi2 6.7) at 1.0 fm, and 0.226 +- 0.011 (chi2 15.2) and 0.286 +- 0.015 (chi2 29.
 data well, and the narrow one with the rescaled delta-f does not. A deformed gold nucleus (`--nucleus-beta2 --nucleus-gamma
 --nucleus-beta4`; Glauber estimate only, `docs/assets/deformed-gold-eccentricity.png`, `docs/results/deformed_gold_*.csv`) raises
 eps2 by 8-9% in 0-5% but the 0-20% to 20-30% ratio by only 1.3-1.8 +- 0.6%, which is 12-26% of the deficit, so deformation is not its
-main cause. The mean-pT mass ordering itself
+main cause. Fitting the nucleon width too (Glauber eccentricities at 0.5-1.2 fm, hydro response interpolated between 0.7 and 1.0 fm;
+`docs/assets/nucleon-width-fit.png`, `docs/results/nucleon_width_fit_*.csv`) gives a lower limit of about 1 fm in this model (0.97 fm with
+the Chapman-Enskog delta-f, 1.03 fm with the rescaled one, delta chi2 = 4). That contradicts the measured Pb-Pb cross section, which wants less than
+0.7 fm, so the wide nucleon may stand in for something the model lacks. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
