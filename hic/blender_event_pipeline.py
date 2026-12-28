@@ -133,35 +133,94 @@ class ParticleResult:
     flow: dict[str, np.ndarray]  # per-event pair sums for cumulants and spectra (see flow_pair_sums)
 
 
+@dataclass(frozen=True)
+class NuclearShape:
+    """Deformed Woods-Saxon surface, R(theta, phi) / R0 = 1 + beta2 [cos(gamma) Y20 + sqrt(2) sin(gamma) Re Y22] + beta4 Y40.
+
+    gamma = 0 is prolate (beta2 > 0), 60 degrees oblate; a negative beta2 with gamma = 0 is oblate too.
+    """
+
+    beta2: float = 0.0
+    gamma_degrees: float = 0.0
+    beta4: float = 0.0
+
+    def surface(self, directions: np.ndarray) -> np.ndarray:
+        """R / R0 along unit vectors [n, 3] of the body frame."""
+        x2, y2, z2 = np.moveaxis(directions * directions, -1, 0)
+        gamma = math.radians(self.gamma_degrees)
+        y20 = math.sqrt(5.0 / (16.0 * math.pi)) * (3.0 * z2 - 1.0)
+        y22 = math.sqrt(15.0 / (16.0 * math.pi)) * (x2 - y2)  # sqrt(2) Re Y22
+        y40 = 3.0 / (16.0 * math.sqrt(math.pi)) * (35.0 * z2 * z2 - 30.0 * z2 + 3.0)
+        return 1.0 + self.beta2 * (math.cos(gamma) * y20 + math.sin(gamma) * y22) + self.beta4 * y40
+
+    def largest_surface(self) -> float:
+        """Upper bound of R / R0."""
+        return 1.0 + math.sqrt(5.0 / (4.0 * math.pi)) * abs(self.beta2) + 3.0 / (2.0 * math.sqrt(math.pi)) * abs(self.beta4)
+
+
+def random_rotation(rng: np.random.Generator) -> np.ndarray:
+    """Uniformly distributed rotation matrix (from a random unit quaternion)."""
+    w, x, y, z = (q := rng.normal(size=4)) / np.linalg.norm(q)
+    return np.array([
+        [1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - w * z), 2.0 * (x * z + w * y)],
+        [2.0 * (x * y + w * z), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - w * x)],
+        [2.0 * (x * z - w * y), 2.0 * (y * z + w * x), 1.0 - 2.0 * (x * x + y * y)],
+    ])
+
+
 def sample_woods_saxon_3d(
     mass_number: int,
     radius: float,
     skin_depth: float,
     rng: np.random.Generator,
     min_distance: float = 0.0,
+    shape: NuclearShape | None = None,
+    shape_rng: np.random.Generator | None = None,
 ) -> np.ndarray:
-    """Woods-Saxon nucleon positions, recentred. ``min_distance`` > 0 keeps every pair at least that far apart."""
+    """Woods-Saxon nucleon positions, recentred. ``min_distance`` > 0 keeps every pair at least that far apart.
+
+    With ``shape`` the nucleus is deformed and randomly oriented. ``shape_rng`` supplies the random numbers that
+    only a deformed nucleus needs, so ``rng`` proposes the same positions as for the spherical nucleus.
+    """
     max_radius = radius + 8.0 * skin_depth
+    skin = max(skin_depth, 1.0e-8)
+    if shape is not None:
+        shape_rng = rng if shape_rng is None else shape_rng
+        rotation = random_rotation(shape_rng)  # body frame -> laboratory
+
+        def surface(directions: np.ndarray) -> np.ndarray:
+            return radius * shape.surface(directions @ rotation)
     positions: list[list[float]] = []
     while len(positions) < mass_number:
         batch = max(1024, 10 * (mass_number - len(positions)))
         xyz = rng.uniform(-max_radius, max_radius, size=(batch, 3))
         radius_values = np.linalg.norm(xyz, axis=1)
-        density = 1.0 / (1.0 + np.exp((radius_values - radius) / max(skin_depth, 1.0e-8)))
+        half_density_radius = radius if shape is None else surface(xyz / np.maximum(radius_values, 1.0e-12)[:, None])
+        density = 1.0 / (1.0 + np.exp((radius_values - half_density_radius) / skin))
         accepted = (radius_values <= max_radius) & (rng.random(batch) < density)
         positions.extend(xyz[accepted].tolist())
     result = np.asarray(positions[:mass_number], dtype=np.float32)
     if min_distance > 0.0:
-        result = separate_nucleons(result, min_distance, rng)
+        thinning = None
+        if shape is not None:
+            largest = radius * shape.largest_surface()
+
+            def thinning(r: float, directions: np.ndarray) -> np.ndarray:
+                """Keep directions in proportion to the density at radius ``r`` (relative to its upper bound)."""
+                ratio = (1.0 + math.exp((r - largest) / skin)) / (1.0 + np.exp((r - surface(directions)) / skin))
+                return shape_rng.random(len(directions)) < ratio
+        result = separate_nucleons(result, min_distance, rng, thinning=thinning)
     result -= np.mean(result, axis=0, keepdims=True)
     return result
 
 
-def separate_nucleons(positions: np.ndarray, min_distance: float, rng: np.random.Generator, tries: int = 1000) -> np.ndarray:
-    """Redraw the direction (not the radius) of nucleons closer than ``min_distance`` to one already placed.
+def separate_nucleons(positions: np.ndarray, min_distance: float, rng: np.random.Generator, tries: int = 1000,
+                      thinning=None) -> np.ndarray:
+    """Redraw the direction (not the radius) of the nucleons so that each keeps ``min_distance`` to those already placed.
 
     As in TRENTo, nucleons are placed from the smallest radius outwards, so the radial density is kept; a
     nucleon that finds no free direction after ``tries`` draws is placed anyway (rare, and only near the centre).
+    ``thinning(r, directions)`` selects the directions allowed by the angular distribution of a deformed nucleus.
     """
     radii = np.sort(np.linalg.norm(positions, axis=1))
     placed = np.empty((radii.size, 3), dtype=np.float64)
@@ -171,9 +230,13 @@ def separate_nucleons(positions: np.ndarray, min_distance: float, rng: np.random
             cos_theta = rng.uniform(-1.0, 1.0, batch)
             phi = rng.uniform(0.0, 2.0 * math.pi, batch)
             sin_theta = np.sqrt(1.0 - cos_theta * cos_theta)
-            trial = r * np.column_stack((sin_theta * np.cos(phi), sin_theta * np.sin(phi), cos_theta))
+            directions = np.column_stack((sin_theta * np.cos(phi), sin_theta * np.sin(phi), cos_theta))
+            trial = r * directions
             separation2 = ((trial[:, None, :] - placed[None, :index, :]) ** 2).sum(axis=2)
-            free = np.flatnonzero((separation2 >= min_distance * min_distance).all(axis=1))
+            allowed = (separation2 >= min_distance * min_distance).all(axis=1)
+            if thinning is not None:
+                allowed &= thinning(r, directions)
+            free = np.flatnonzero(allowed)
             if free.size:
                 break
         placed[index] = trial[free[0]] if free.size else trial[0]
@@ -181,12 +244,21 @@ def separate_nucleons(positions: np.ndarray, min_distance: float, rng: np.random
 
 
 COLLISION_STREAM = 0xC011  # second seed word of the random numbers that decide Gaussian-profile collisions
+SHAPE_STREAM = 0xDEF0  # second seed word of the orientations of deformed nuclei
+
+
+def nuclear_shape(args: argparse.Namespace) -> NuclearShape | None:
+    """Deformation chosen on the command line; None for a spherical nucleus."""
+    beta2, beta4 = getattr(args, "nucleus_beta2", 0.0), getattr(args, "nucleus_beta4", 0.0)
+    return NuclearShape(beta2, getattr(args, "nucleus_gamma", 0.0), beta4) if beta2 or beta4 else None
 
 
 def sample_glauber_configuration(args: argparse.Namespace, seed: int, impact_parameter: float, rng: np.random.Generator):
     """Nuclei A, B and their collisions: (A xyz, B xyz, participants of A, of B, collision x, y)."""
+    shape = nuclear_shape(args)
+    shape_rng = None if shape is None else np.random.default_rng([seed, SHAPE_STREAM])
     nuclei = [sample_woods_saxon_3d(args.mass_number, args.radius, args.skin_depth, rng,
-                                    getattr(args, "nucleon_min_distance", 0.0)) for _ in range(2)]
+                                    getattr(args, "nucleon_min_distance", 0.0), shape, shape_rng) for _ in range(2)]
     gaussian = getattr(args, "collision_profile", "disc") == "gaussian"
     collisions = tag_glauber_collisions(
         nuclei[0][:, 0], nuclei[0][:, 1], nuclei[1][:, 0], nuclei[1][:, 1], impact_parameter, args.inelastic_cross_section,
@@ -1777,6 +1849,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mass-number", type=int, default=197)
     parser.add_argument("--radius", type=float, default=6.38)
     parser.add_argument("--skin-depth", type=float, default=0.535)
+    parser.add_argument("--nucleus-beta2", type=float, default=0.0,
+                        help="Quadrupole deformation of the Woods-Saxon surface (0: spherical); nuclei are randomly oriented.")
+    parser.add_argument("--nucleus-gamma", type=float, default=0.0, help="Triaxiality in degrees (0: prolate, 60: oblate).")
+    parser.add_argument("--nucleus-beta4", type=float, default=0.0, help="Hexadecapole deformation of the Woods-Saxon surface.")
     parser.add_argument("--inelastic-cross-section", type=float, default=4.2, help="fm^2")
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="fm")
     parser.add_argument("--nucleon-min-distance", type=float, default=0.0,

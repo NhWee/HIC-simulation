@@ -50,7 +50,8 @@ def parse_classes(text: str) -> list[tuple[float, float]]:
 
 
 # Pass-through pipeline options of the ensemble, with the values of runs that predate them.
-GEOMETRY_OPTIONS = {"nucleon_min_distance": 0.0, "collision_profile": "disc"}
+GEOMETRY_OPTIONS = {"nucleon_min_distance": 0.0, "collision_profile": "disc", "radius": 6.38, "skin_depth": 0.535,
+                    "nucleus_beta2": 0.0, "nucleus_gamma": 0.0, "nucleus_beta4": 0.0}
 HYDRO_OPTIONS = {"tau_initial": 0.1, "eta_over_s_low_slope": 0.0, "eta_kink_temperature": 0.154, "shear_relaxation": 5.0,
                  "second_order": "basic", "zeta_skewness": 0.0}
 
@@ -427,6 +428,11 @@ def main() -> None:
     parser.add_argument("--nucleon-width", type=float, default=0.45, help="Gaussian width of the deposited nucleons (fm).")
     parser.add_argument("--nucleon-min-distance", type=float, default=0.0, help="Minimum nucleon separation in a nucleus (fm).")
     parser.add_argument("--collision-profile", choices=("disc", "gaussian"), default="disc", help="Nucleon-nucleon overlap.")
+    parser.add_argument("--radius", type=float, default=6.38, help="Woods-Saxon half-density radius (fm).")
+    parser.add_argument("--skin-depth", type=float, default=0.535, help="Woods-Saxon diffuseness (fm).")
+    parser.add_argument("--nucleus-beta2", type=float, default=0.0, help="Quadrupole deformation of the nuclei (0: spherical).")
+    parser.add_argument("--nucleus-gamma", type=float, default=0.0, help="Triaxiality in degrees (0: prolate, 60: oblate).")
+    parser.add_argument("--nucleus-beta4", type=float, default=0.0, help="Hexadecapole deformation of the nuclei.")
     parser.add_argument("--tau-initial", type=float, default=0.1, help="Start of free streaming (fm/c).")
     parser.add_argument("--tau0", type=float, default=0.6, help="End of free streaming / start of hydro (fm/c).")
     parser.add_argument("--fluctuation-k", type=float, default=0.0,
