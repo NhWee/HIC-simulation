@@ -199,7 +199,9 @@ the Chapman-Enskog delta-f, 1.03 fm with the rescaled one, delta chi2 = 4). That
 0.11 at a width of 0.5 fm, 0.06-0.09 at 0.7 fm and 0.05-0.07 at 1.0 fm, so widths of 1 fm and more are excluded by about 4 sigma and no single width
 describes flow, mean pT and rho2 together. Constituents inside a 1.0 fm nucleon (initial-state estimate, `docs/assets/nucleon-constituents.png`,
 `docs/results/nucleon_constituents_*.csv`) keep the flow fit and raise rho2 to 0.08-0.13, but the only configuration that passes both misses the
-centrality dependence of the multiplicity by 19%; they also move the fitted eta/s to 0.19-0.31, so eta/s depends on the assumed nucleon structure. The mean-pT mass ordering itself
+centrality dependence of the multiplicity by 19%; they also move the fitted eta/s to 0.19-0.31, so eta/s depends on the assumed nucleon structure. Raising the reduced-thickness parameter p to 0.3
+(`docs/assets/reduced-thickness-p.png`, `docs/results/reduced_thickness_p_*.csv`) repairs the multiplicity but overshoots v3 by 13-50%; a window near p = 0.25,
+found only afterwards, passes all three narrowly and disappears once multiplicity smearing or rescattering is included. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
