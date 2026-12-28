@@ -188,7 +188,10 @@ were rerun with new seeds (240 independent events, criteria fixed beforehand; `d
 2.1 sigma, so the deficit is neither confirmed nor excluded; STAR's own errors, not the number of events, now limit this test. With
 both samples (48 events per class) the fit gives eta/s = 0.154 +- 0.010 (CE, chi2 7.9 for 11 points) and 0.202 +- 0.010 (rescaled,
 chi2 6.7) at 1.0 fm, and 0.226 +- 0.011 (chi2 15.2) and 0.286 +- 0.015 (chi2 29.8, p = 0.0005) at 0.7 fm: the wider nucleon describes the
-data well, and the narrow one with the rescaled delta-f does not. The mean-pT mass ordering itself
+data well, and the narrow one with the rescaled delta-f does not. A deformed gold nucleus (`--nucleus-beta2 --nucleus-gamma
+--nucleus-beta4`; Glauber estimate only, `docs/assets/deformed-gold-eccentricity.png`, `docs/results/deformed_gold_*.csv`) raises
+eps2 by 8-9% in 0-5% but the 0-20% to 20-30% ratio by only 1.3-1.8 +- 0.6%, which is 12-26% of the deficit, so deformation is not its
+main cause. The mean-pT mass ordering itself
 (0-5% K/pi 1.50, pbar/pi 2.33) lies between STAR (1.70, 2.61) and PHENIX (1.49, 2.11), within
 1 sigma of both; the earlier "central kaons 12% low" comes from STAR's blast-wave
 extrapolation. STAR's pion mean pT (measured to 0.78 GeV/c) is 7% below PHENIX's, so it is a
